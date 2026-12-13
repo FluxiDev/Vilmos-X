@@ -1,0 +1,40 @@
+# VILMOS X Groq API
+
+The GitHub Pages app calls `https://api.vilmosx.hu/chat`. This Worker keeps the
+Groq key server-side, streams responses, validates message sizes, and limits
+each client IP to 8 requests per minute with a Durable Object.
+
+## Deploy
+
+The `vilmosx.hu` DNS zone must be managed by Cloudflare for the configured
+`api.vilmosx.hu` route to work.
+
+1. Install Wrangler and authenticate to the Cloudflare account:
+
+   ```sh
+   npm install --global wrangler
+   wrangler login
+   ```
+
+2. Set the rotated Groq key as a Cloudflare Worker secret. Wrangler prompts for
+   the value; do not put it in this repository or in the browser app:
+
+   ```sh
+   wrangler secret put GROQ_API_KEY --config workers/groq-api/wrangler.toml
+   ```
+
+3. Deploy the Worker:
+
+   ```sh
+   wrangler deploy --config workers/groq-api/wrangler.toml
+   ```
+
+4. Verify the public health endpoint:
+
+   ```sh
+   curl https://api.vilmosx.hu/health
+   ```
+
+The app and Worker allow browser requests only from `https://vilmosx.hu` and
+`https://www.vilmosx.hu` (plus localhost for local development). The rate limit
+is a basic abuse-control measure, not user authentication.

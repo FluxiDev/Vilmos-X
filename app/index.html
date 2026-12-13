@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Beszélgess a VILMOS X magyar nyelvű AI-asszisztensével.">
+  <link rel="icon" type="image/jpeg" href="../logo.jpeg">
+  <title>VILMOS X — AI asszisztens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111;
+      --muted: #777;
+      --line: #e9e9e9;
+      --soft: #f7f7f7;
+      --mono: "DM Mono", monospace;
+      --sans: "Manrope", Arial, sans-serif;
+    }
+    * { box-sizing: border-box }
+    html, body { width: 100%; height: 100%; margin: 0 }
+    body { color: var(--ink); background: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased }
+    button, textarea { font: inherit }
+    button { color: inherit }
+    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #111; outline-offset: 3px }
+    .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); height: 100%; min-height: 480px }
+    .sidebar { display: flex; flex-direction: column; min-width: 0; padding: 21px 14px 15px; background: #fafafa; border-right: 1px solid var(--line) }
+    .brand { display: inline-flex; align-items: center; gap: 10px; width: fit-content; margin: 0 0 25px 7px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 800; letter-spacing: -.05em }
+    .brand img { display: block; width: 37px; height: 37px; border-radius: 11px; object-fit: cover; box-shadow: 0 2px 7px rgba(0,0,0,.12) }
+    .new-chat { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; padding: 11px 12px; border: 1px solid #dedede; border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; font-weight: 700; transition: background .18s, border-color .18s }
+    .new-chat:hover { background: #f3f3f3; border-color: #ccc }
+    .new-chat svg, .topbar-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+    .history-label { margin: 27px 9px 10px; color: #888; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase }
+    .history-list { display: flex; flex: 1; flex-direction: column; gap: 3px; overflow: auto; min-height: 0 }
+    .history-item { width: 100%; overflow: hidden; padding: 9px 10px; border: 0; border-radius: 5px; background: transparent; color: #555; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: 11px; transition: background .18s, color .18s }
+    .history-item:hover, .history-item.active { background: #ededed; color: #111 }
+    .sidebar-foot { padding: 13px 8px 0; border-top: 1px solid var(--line); color: #888; font-size: 10px; line-height: 1.7 }
+    .sidebar-foot a { display: inline-flex; align-items: center; gap: 6px; margin-top: 9px; color: #555; text-decoration: none; font-weight: 700 }
+    .sidebar-foot a:hover { color: #111 }
+    .workspace { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #fff }
+    .topbar { display: flex; align-items: center; justify-content: space-between; height: 61px; flex: 0 0 61px; padding: 0 25px; border-bottom: 1px solid var(--line) }
+    .topbar-title { color: #777; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase }
+    .topbar-actions { display: flex; align-items: center; gap: 8px }
+    .topbar-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 7px 10px; border: 1px solid transparent; border-radius: 5px; background: transparent; cursor: pointer; font-size: 11px; font-weight: 700; transition: background .18s, border-color .18s }
+    .topbar-button:hover { border-color: var(--line); background: #fafafa }
+    .mobile-menu { display: none }
+    .chat-viewport { display: flex; flex: 1; flex-direction: column; align-items: center; overflow: auto; min-height: 0; padding: 0 24px }
+    .chat-content { display: flex; flex: 1; flex-direction: column; width: min(100%, 790px); min-height: 100%; padding: 44px 0 26px }
+    .welcome { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 340px; padding: 12px 0 44px; text-align: center; animation: rise-in .55s ease both }
+    .welcome-mark { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; margin-bottom: 23px; border: 1px solid #e8e8e8; border-radius: 17px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.06) }
+    .welcome-mark img { width: 100%; height: 100%; object-fit: cover }
+    .eyebrow { margin: 0 0 10px; color: #777; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase }
+    h1 { margin: 0; font-size: clamp(29px, 5vw, 43px); font-weight: 700; letter-spacing: -.075em; line-height: 1.15 }
+    .welcome-copy { max-width: 410px; margin: 13px 0 25px; color: #777; font-size: 12px; line-height: 1.8 }
+    .suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: min(100%, 570px); text-align: left }
+    .suggestion { display: flex; align-items: center; min-height: 51px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #555; cursor: pointer; font-size: 10px; line-height: 1.55; text-align: left; transition: border-color .2s, background .2s, transform .2s }
+    .suggestion:hover { border-color: #bbb; background: #fafafa; transform: translateY(-2px); color: #111 }
+    .messages { display: flex; flex-direction: column; gap: 25px; padding: 5px 0 30px }
+    .message { display: flex; align-items: flex-start; gap: 12px; animation: rise-in .25s ease both }
+    .message.user { justify-content: flex-end }
+    .message-avatar { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #555; font-size: 9px; font-weight: 800 }
+    .message-avatar img { width: 100%; height: 100%; object-fit: cover }
+    .message-body { max-width: min(82%, 660px); min-width: 0; padding: 12px 15px; border: 1px solid #eee; border-radius: 4px 11px 11px 11px; background: #fafafa; color: #222; font-size: 12px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere }
+    .message.user .message-body { border-color: #111; border-radius: 11px 4px 11px 11px; background: #111; color: #fff }
+    .message.user .message-avatar { display: none }
+    .message.error .message-body { border-color: #e5c4c4; background: #fff8f8; color: #8d2929 }
+    .typing { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; color: #999 }
+    .typing span { width: 4px; height: 4px; border-radius: 50%; background: #888; animation: pulse 1s ease-in-out infinite }
+    .typing span:nth-child(2) { animation-delay: .15s }
+    .typing span:nth-child(3) { animation-delay: .3s }
+    .composer-wrap { position: sticky; bottom: 0; width: min(100%, 790px); padding: 10px 0 12px; background: linear-gradient(180deg, rgba(255,255,255,0), #fff 15%) }
+    .composer { display: flex; align-items: flex-end; gap: 10px; padding: 12px 12px 10px 16px; border: 1px solid #dedede; border-radius: 10px; background: #fff; box-shadow: 0 5px 24px rgba(0,0,0,.055); transition: border-color .2s, box-shadow .2s }
+    .composer:focus-within { border-color: #999; box-shadow: 0 5px 28px rgba(0,0,0,.09) }
+    .composer textarea { display: block; flex: 1; min-height: 26px; max-height: 160px; resize: none; padding: 3px 0; border: 0; outline: 0; background: transparent; color: #111; font-size: 12px; line-height: 1.7 }
+    .composer textarea::placeholder { color: #999 }
+    .composer textarea:focus-visible { outline: 0 }
+    .send-button { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 7px; background: #111; color: #fff; cursor: pointer; transition: transform .18s, background .18s, opacity .18s }
+    .send-button:hover:not(:disabled) { transform: translateY(-2px); background: #333 }
+    .send-button:disabled { cursor: default; opacity: .35 }
+    .send-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+    .composer-note { display: flex; justify-content: space-between; gap: 10px; margin: 8px 3px 0; color: #999; font-size: 9px; line-height: 1.5 }
+    .composer-note span:last-child { white-space: nowrap }
+    .mobile-backdrop { display: none }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(9px) } to { opacity: 1; transform: translateY(0) } }
+    @keyframes pulse { 0%, 60%, 100% { opacity: .35; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
+    @media(max-width:720px) {
+      .app-shell { display: block }
+      .sidebar { position: fixed; z-index: 8; inset: 0 auto 0 0; width: min(82vw, 290px); height: 100%; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 12px 0 30px rgba(0,0,0,.08) }
+      .app-shell.sidebar-open .sidebar { transform: translateX(0) }
+      .mobile-backdrop { position: fixed; z-index: 7; inset: 0; display: block; visibility: hidden; border: 0; background: rgba(0,0,0,.22); opacity: 0; transition: opacity .2s, visibility .2s }
+      .app-shell.sidebar-open .mobile-backdrop { visibility: visible; opacity: 1 }
+      .workspace { height: 100%; min-height: 480px }
+      .topbar { height: 55px; flex-basis: 55px; padding: 0 13px }
+      .mobile-menu { display: inline-flex }
+      .topbar-title { font-size: 8px }
+      .chat-viewport { padding: 0 15px }
+      .chat-content { padding: 28px 0 16px }
+      .welcome { min-height: 300px; padding-bottom: 31px }
+      .welcome-mark { width: 48px; height: 48px; margin-bottom: 19px }
+      h1 { font-size: clamp(29px, 8vw, 39px) }
+      .welcome-copy { max-width: 330px; margin-bottom: 21px; font-size: 11px }
+      .suggestions { grid-template-columns: 1fr; gap: 7px; max-width: 430px }
+      .suggestion { min-height: 43px }
+      .messages { gap: 19px }
+      .message { gap: 8px }
+      .message-body { max-width: 88%; padding: 10px 12px; font-size: 11px }
+      .composer-wrap { padding-bottom: max(10px, env(safe-area-inset-bottom)) }
+      .composer { padding-left: 12px }
+      .composer textarea { font-size: 16px }
+      .composer-note { font-size: 8px }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Beszélgetések">
+      <a class="brand" href="/" aria-label="VILMOS X főoldal">
+        <img src="../logo.jpeg" alt="">
+        <span>VILMOS X</span>
+      </a>
+      <button class="new-chat" id="newChatButton" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Új beszélgetés
+      </button>
+      <p class="history-label">Előzmények</p>
+      <nav class="history-list" id="historyList" aria-label="Korábbi beszélgetések"></nav>
+      <div class="sidebar-foot">
+        A beszélgetéseid csak ezen az eszközön tárolódnak.
+        <br><a href="/">← Vissza a VILMOS X oldalára</a>
+      </div>
+    </aside>
+    <button class="mobile-backdrop" id="mobileBackdrop" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
+    <section class="workspace">
+      <header class="topbar">
+        <div class="topbar-actions">
+          <button class="topbar-button mobile-menu" id="menuButton" type="button" aria-label="Előzmények megnyitása">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <span class="topbar-title">AI ASSZISZTENS</span>
+        </div>
+        <button class="topbar-button" id="topNewChatButton" type="button" title="Új beszélgetés">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Új beszélgetés</span>
+        </button>
+      </header>
+      <div class="chat-viewport" id="chatViewport">
+        <main class="chat-content">
+          <section class="welcome" id="welcome">
+            <div class="welcome-mark"><img src="../logo.jpeg" alt="VILMOS X logó"></div>
+            <p class="eyebrow">Magyarul gondolkodva. Veled együtt.</p>
+            <h1>Szia, miben segíthetek?</h1>
+            <p class="welcome-copy">Kérdezz, ötletelj vagy kérj segítséget egy nehéz feladathoz — kezdjük el a beszélgetést.</p>
+            <div class="suggestions" id="suggestions">
+              <button class="suggestion" type="button" data-prompt="Magyarázd el egyszerűen, hogyan működik a mesterséges intelligencia.">Magyarázd el egyszerűen a mesterséges intelligenciát</button>
+              <button class="suggestion" type="button" data-prompt="Segíts egy jó tanulási tervet készíteni a következő hetemre.">Segíts megtervezni a következő hetemet</button>
+              <button class="suggestion" type="button" data-prompt="Adj ötleteket egy kreatív hétvégi projekthez.">Adj ötleteket egy kreatív projekthez</button>
+              <button class="suggestion" type="button" data-prompt="Írj egy rövid, kedves üzenetet, amivel megköszönhetek valamit.">Segíts megfogalmazni egy üzenetet</button>
+            </div>
+          </section>
+          <section class="messages" id="messages" aria-live="polite" aria-label="Beszélgetés"></section>
+          <div class="composer-wrap">
+            <form class="composer" id="composerForm">
+              <textarea id="promptInput" rows="1" maxlength="4000" aria-label="Üzenet" placeholder="Kérdezz bármit…"></textarea>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Üzenet küldése" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+              </button>
+            </form>
+            <div class="composer-note">
+              <span>A válaszokat AI generálja — a fontos információkat ellenőrizd.</span>
+              <span>Enter ↵ küldés · Shift + Enter új sor</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+  <script>
+    (() => {
+      const API_URL = "https://api.vilmosx.hu/chat";
+      const STORAGE_KEY = "vilmosx-chat-history-v1";
+      const appShell = document.getElementById("appShell");
+      const chatViewport = document.getElementById("chatViewport");
+      const welcome = document.getElementById("welcome");
+      const messagesElement = document.getElementById("messages");
+      const historyList = document.getElementById("historyList");
+      const promptInput = document.getElementById("promptInput");
+      const sendButton = document.getElementById("sendButton");
+      const composerForm = document.getElementById("composerForm");
+      const chats = readChats();
+      let activeChatId = null;
+      let pending = false;
+
+      function readChats() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          if (!Array.isArray(value)) return [];
+          return value.filter((chat) =>
+            chat && typeof chat.id === "string" && Array.isArray(chat.messages),
+          ).slice(0, 30);
+        } catch {
+          return [];
+        }
+      }
+
+      function saveChats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30)));
+        } catch {
+          showError("A beszélgetés megmarad az oldal bezárásáig, de nem sikerült helyben elmenteni.");
+        }
+      }
+
+      function currentChat() {
+        return chats.find((chat) => chat.id === activeChatId) || null;
+      }
+
+      function createChat() {
+        const chat = { id: crypto.randomUUID(), title: "Új beszélgetés", updatedAt: Date.now(), messages: [] };
+        chats.unshift(chat);
+        activeChatId = chat.id;
+        if (chats.length > 30) chats.length = 30;
+        saveChats();
+        return chat;
+      }
+
+      function renderHistory() {
+        historyList.replaceChildren();
+        chats.forEach((chat) => {
+          if (!chat.messages.length) return;
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "history-item" + (chat.id === activeChatId ? " active" : "");
+          item.textContent = chat.title || "Új beszélgetés";
+          item.title = item.textContent;
+          item.addEventListener("click", () => {
+            if (pending) return;
+            activeChatId = chat.id;
+            render();
+            closeMobileMenu();
+          });
+          historyList.append(item);
+        });
+        if (!historyList.childElementCount) {
+          const empty = document.createElement("span");
+          empty.className = "history-item";
+          empty.textContent = "Még nincs beszélgetés";
+          empty.style.cursor = "default";
+          historyList.append(empty);
+        }
+      }
+
+      function makeMessage(message) {
+        const row = document.createElement("article");
+        row.className = "message " + (message.role === "user" ? "user" : "assistant");
+        if (message.error) row.classList.add("error");
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        if (message.role === "user") {
+          avatar.textContent = "TE";
+        } else {
+          const image = document.createElement("img");
+          image.src = "../logo.jpeg";
+          image.alt = "";
+          avatar.append(image);
+        }
+
+        const body = document.createElement("div");
+        body.className = "message-body";
+        body.textContent = message.content;
+        row.append(avatar, body);
+        return { row, body };
+      }
+
+      function renderMessages() {
+        const chat = currentChat();
+        const hasMessages = Boolean(chat && chat.messages.length);
+        welcome.hidden = hasMessages;
+        messagesElement.replaceChildren();
+        messagesElement.hidden = !hasMessages;
+        if (chat) {
+          chat.messages.forEach((message) => messagesElement.append(makeMessage(message).row));
+        }
+        renderHistory();
+        scrollToBottom();
+      }
+
+      function render() {
+        renderMessages();
+        updateSendButton();
+      }
+
+      function scrollToBottom() {
+        requestAnimationFrame(() => { chatViewport.scrollTop = chatViewport.scrollHeight; });
+      }
+
+      function updateSendButton() {
+        sendButton.disabled = pending || !promptInput.value.trim();
+        sendButton.setAttribute("aria-label", pending ? "Válasz készül" : "Üzenet küldése");
+      }
+
+      function resizeInput() {
+        promptInput.style.height = "auto";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+        updateSendButton();
+      }
+
+      function addTypingIndicator(body) {
+        const indicator = document.createElement("span");
+        indicator.className = "typing";
+        indicator.setAttribute("aria-label", "A VILMOS X válaszol");
+        for (let i = 0; i < 3; i++) indicator.append(document.createElement("span"));
+        body.append(indicator);
+        return indicator;
+      }
+
+      function showError(text) {
+        const row = document.createElement("article");
+        row.className = "message assistant error";
+        const body = document.createElement("div");
+        body.className = "message-body";
+        body.textContent = text;
+        row.append(body);
+        messagesElement.append(row);
+        messagesElement.hidden = false;
+        scrollToBottom();
+      }
+
+      async function readEventStream(response, onText) {
+        if (!response.body) throw new Error("A szerver nem küldött választ.");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finished = false;
+
+        const processEvent = (event) => {
+          const data = event.split(/\r?\n/)
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5).trimStart())
+            .join("\n");
+          if (!data || data === "[DONE]") {
+            if (data === "[DONE]") finished = true;
+            return;
+          }
+          try {
+            const chunk = JSON.parse(data);
+            const text = chunk.choices?.[0]?.delta?.content;
+            if (typeof text === "string" && text) onText(text);
+            const error = chunk.error?.message;
+            if (error) throw new Error(error);
+          } catch (error) {
+            if (error instanceof SyntaxError) return;
+            throw error;
+          }
+        };
+
+        while (!finished) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+          let separator;
+          while ((separator = buffer.match(/\r?\n\r?\n/))) {
+            const index = separator.index;
+            processEvent(buffer.slice(0, index));
+            buffer = buffer.slice(index + separator[0].length);
+            if (finished) break;
+          }
+          if (done) {
+            if (buffer.trim()) processEvent(buffer);
+            break;
+          }
+        }
+      }
+
+      async function sendMessage(text) {
+        if (pending || !text) return;
+        let chat = currentChat();
+        if (!chat) chat = createChat();
+        chat.messages.push({ role: "user", content: text });
+        if (chat.messages.filter((message) => message.role === "user").length === 1) {
+          chat.title = text.slice(0, 44) + (text.length > 44 ? "…" : "");
+        }
+        chat.updatedAt = Date.now();
+        saveChats();
+        pending = true;
+        promptInput.value = "";
+        resizeInput();
+        renderMessages();
+
+        const answer = { role: "assistant", content: "" };
+        chat.messages.push(answer);
+        const messageNode = makeMessage(answer);
+        messagesElement.append(messageNode.row);
+        const typing = addTypingIndicator(messageNode.body);
+        scrollToBottom();
+        updateSendButton();
+
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 90000);
+        try {
+          const conversation = chat.messages
+            .filter((message) => !message.error)
+            .slice(0, -1)
+            .slice(-12)
+            .map(({ role, content }) => ({ role, content }));
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: conversation }),
+            signal: controller.signal,
+          });
+
+          if (!response.ok) {
+            const result = await response.json().catch(() => ({}));
+            throw new Error(result.error || "A kérés nem sikerült. Próbáld újra később.");
+          }
+
+          await readEventStream(response, (textChunk) => {
+            typing.remove();
+            answer.content += textChunk;
+            messageNode.body.textContent = answer.content;
+            scrollToBottom();
+          });
+          if (!answer.content) answer.content = "Most nem érkezett válasz. Próbáld újra.";
+          messageNode.body.textContent = answer.content;
+          chat.updatedAt = Date.now();
+          saveChats();
+        } catch (error) {
+          chat.messages.pop();
+          messageNode.row.remove();
+          const message = error && error.name === "AbortError"
+            ? "A válasz túl sokáig tartott. Próbáld újra."
+            : error instanceof Error
+              ? error.message
+              : "Nem sikerült kapcsolódni az asszisztenshez.";
+          showError(message);
+        } finally {
+          window.clearTimeout(timeout);
+          pending = false;
+          updateSendButton();
+          renderHistory();
+          promptInput.focus();
+        }
+      }
+
+      function openNewChat() {
+        if (pending) return;
+        activeChatId = null;
+        render();
+        promptInput.focus();
+        closeMobileMenu();
+      }
+
+      function closeMobileMenu() {
+        appShell.classList.remove("sidebar-open");
+      }
+
+      document.getElementById("newChatButton").addEventListener("click", openNewChat);
+      document.getElementById("topNewChatButton").addEventListener("click", openNewChat);
+      document.getElementById("menuButton").addEventListener("click", () => appShell.classList.toggle("sidebar-open"));
+      document.getElementById("mobileBackdrop").addEventListener("click", closeMobileMenu);
+      document.getElementById("suggestions").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-prompt]");
+        if (button) sendMessage(button.dataset.prompt);
+      });
+      promptInput.addEventListener("input", resizeInput);
+      promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+          event.preventDefault();
+          composerForm.requestSubmit();
+        }
+      });
+      composerForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sendMessage(promptInput.value.trim());
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeMobileMenu();
+      });
+
+      render();
+      resizeInput();
+    })();
+  </script>
+</body>
+</html>

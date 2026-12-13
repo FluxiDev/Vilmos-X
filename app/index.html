@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Beszélgess a VILMOS X magyar nyelvű AI-asszisztensével.">
-  <link rel="icon" type="image/jpeg" href="../logo.jpeg">
+  <link rel="icon" type="image/jpeg" href="/logo.jpeg">
   <title>VILMOS X — AI asszisztens</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,7 +121,7 @@
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar" aria-label="Beszélgetések">
       <a class="brand" href="/" aria-label="VILMOS X főoldal">
-        <img src="../logo.jpeg" alt="">
+        <img src="/logo.jpeg" alt="">
         <span>VILMOS X</span>
       </a>
       <button class="new-chat" id="newChatButton" type="button">
@@ -152,7 +152,7 @@
       <div class="chat-viewport" id="chatViewport">
         <main class="chat-content">
           <section class="welcome" id="welcome">
-            <div class="welcome-mark"><img src="../logo.jpeg" alt="VILMOS X logó"></div>
+            <div class="welcome-mark"><img src="/logo.jpeg" alt="VILMOS X logó"></div>
             <p class="eyebrow">Magyarul gondolkodva. Veled együtt.</p>
             <h1>Szia, miben segíthetek?</h1>
             <p class="welcome-copy">Kérdezz, ötletelj vagy kérj segítséget egy nehéz feladathoz — kezdjük el a beszélgetést.</p>
@@ -267,7 +267,7 @@
           avatar.textContent = "TE";
         } else {
           const image = document.createElement("img");
-          image.src = "../logo.jpeg";
+          image.src = "/logo.jpeg";
           image.alt = "";
           avatar.append(image);
         }
@@ -436,9 +436,11 @@
           messageNode.row.remove();
           const message = error && error.name === "AbortError"
             ? "A válasz túl sokáig tartott. Próbáld újra."
-            : error instanceof Error
-              ? error.message
-              : "Nem sikerült kapcsolódni az asszisztenshez.";
+            : error instanceof TypeError
+              ? "Az AI-szerver még nincs bekötve. A Cloudflare Worker telepítése és a Groq-kulcs beállítása szükséges."
+              : error instanceof Error
+                ? error.message
+                : "Nem sikerült kapcsolódni az asszisztenshez.";
           showError(message);
         } finally {
           window.clearTimeout(timeout);

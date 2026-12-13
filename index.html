@@ -22,7 +22,8 @@
     .topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center}
     .nav{display:flex;align-items:center;justify-content:space-between;gap:24px}
     .brand{display:inline-flex;align-items:center;gap:11px;font-size:15px;font-weight:800;letter-spacing:-.06em}
-    .mark{width:48px;height:48px;display:block;flex:0 0 48px;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0002}
+    .mark{width:54px;height:54px;display:block;flex:0 0 54px;border-radius:13px;overflow:hidden;box-shadow:0 3px 12px #0003}
+    .mark svg{display:block;width:100%;height:100%;min-width:54px;min-height:54px}
     .mark svg{display:block;width:100%;height:100%}
     .feature-icon svg{width:18px;height:18px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
     .navlinks{display:flex;align-items:center;gap:30px;color:#666;font-size:12px}
@@ -69,7 +70,7 @@
 <body>
   <header class="topbar">
     <div class="wrap nav">
-      <a class="brand" href="#" aria-label="VILMOS X kezdőlap"><span class="mark"><svg viewBox="0 0 160 160" role="img" aria-label="VILMOS X V logó" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vx-metal" x1="0" y1="35" x2="0" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f0f0f0"/><stop offset="1" stop-color="#999"/></linearGradient><filter id="vx-grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="12"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .18"/></feComponentTransfer></filter><filter id="vx-shadow" x="15" y="20" width="130" height="130"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="3"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="160" height="160" rx="34" fill="#090909"/><rect width="160" height="160" rx="34" filter="url(#vx-grain)" opacity=".55"/><path d="M34 42L80 119 126 42" fill="none" stroke="url(#vx-metal)" stroke-width="23" stroke-linecap="square" stroke-linejoin="miter" filter="url(#vx-shadow)"/><path d="M8 125Q36 151 80 151t72-26" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="2"/></svg></span><span>VILMOS X</span></a>
+      <a class="brand" href="#" aria-label="VILMOS X kezdőlap"><span class="mark"><svg viewBox="0 0 160 160" role="img" aria-label="VILMOS X V logó" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vx-metal" x1="0" y1="25" x2="0" y2="135" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".52" stop-color="#ededed"/><stop offset="1" stop-color="#777"/></linearGradient><filter id="vx-depth" x="5" y="5" width="150" height="150"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="160" height="160" rx="34" fill="#080808"/><path d="M24 34H55L80 102L105 34H136L94 130H66Z" fill="url(#vx-metal)" filter="url(#vx-depth)"/><path d="M12 133Q80 163 148 133" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/></svg></span><span>VILMOS X</span></a>
       <nav class="navlinks" aria-label="Fő navigáció"><a href="#funkciok">Funkciók</a><a href="#mi-az">A VILMOS X-ről</a></nav>
       <a class="nav-cta" href="/app">AI indítása <span class="arrow" aria-hidden="true"></span></a>
     </div>

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import worker from "../src/index.mjs";
 
 const origin = "https://vilmosx.hu";
+const env = { RATE_LIMITER: { idFromName: () => "test", get: () => ({ fetch: async () => new Response(null, { status: 204 }) }) } };
 
 test("health reports search-only mode without an AI API", async () => {
   const response = await worker.fetch(new Request("https://api.vilmosx.hu/health", { headers: { Origin: origin } }), {});

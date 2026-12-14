@@ -121,7 +121,10 @@ export default {
       });
       if (!response.ok) return json({ error: "A kereső jelenleg nem válaszol." }, 502, origin);
       const html = (await response.text()).slice(0, 1_500_000);
-      const results = parseResults(html);\n      const pageTexts = await Promise.all(results.slice(0, 3).map(item => loadPageText(item.url)));\n      results.forEach((item, index) => { item.content = pageTexts[index] || ""; });\n      return json({ query, results, provider: "DuckDuckGo" }, 200, origin);
+      const results = parseResults(html);
+      const pageTexts = await Promise.all(results.slice(0, 3).map(item => loadPageText(item.url)));
+      results.forEach((item, index) => { item.content = pageTexts[index] || ""; });
+      return json({ query, results, provider: "DuckDuckGo" }, 200, origin);
     } catch {
       return json({ error: "A webes keresés időtúllépés miatt nem sikerült." }, 504, origin);
     }

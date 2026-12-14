@@ -1,36 +1,23 @@
-# VILMOS X — helyi AI
+# VILMOS X — chat
 
-A VILMOS X beszélgetőfelülete a modellt közvetlenül a látogató böngészőjében futtatja a WebGPU segítségével.
+A főoldal (`/`) a VILMOS X weboldal, ez nem változott. A beszélgető felület (`/app`) ugyanaz a felület maradt; csak a kereső cserélődött.
 
-## Nincs AI API
+## Kereső
 
-- Nincs Groq-, OpenAI- vagy más AI-inferencia API.
-- Nincs API-kulcs vagy saját AI-backend.
-- A beszélgetés és az előzmény a böngésző helyi tárhelyén marad.
-- A modell a böngészőben fut; az üzeneteket nem küldi AI-szolgáltató szerverére.
-- Az első használatkor a böngésző letölti a WebLLM futtatókörnyezetet és a modell fájljait. Ez statikus program- és modellletöltés, nem távoli AI API-hívás. A fájlok gyorsítótárazódnak, így a következő használat gyorsabb lehet.
+A válaszokat a `fluxi-weboldal` repó `vilmosgpt/response-quality.js` keresője adja (`search.js`):
 
-## Modell
+- Sima keresés: magyar Wikipédia, angol Wikipédia és DuckDuckGo a Jina olvasón keresztül.
+- Kutatás mód: ugyanaz, plusz 20+ megbízható forrás, több találat összefésülve.
+- Üdvözlés, matek, megjegyzett tények és a rövid helyi definíciók ugyanúgy előbb futnak, mint a VilmosGPT-ben.
 
-Elsődleges modell: `Qwen2.5-1.5B-Instruct-q4f16_1-MLC`
-
-Tartalék modell: `Qwen2.5-0.5B-Instruct-q4f16_1-MLC`
-
-A két modell a böngésző eszközén fut. A teljesítmény a készülék GPU-jától, memóriájától és böngészőjétől függ. A nagyobb modell jobb válaszokat adhat, de lassabban indulhat és több memóriát igényelhet.
+Nincs helyi nyelvi modell és nincs AI API-kulcs. A keresés a böngészőből indul.
 
 ## Fájlok
 
-- `index.html`: a meglévő VILMOS X chatfelület; a vizuális kialakítás változatlan.
-- `ai-core.js`: helyi modellindítás, beszélgetési kontextus és tokenenkénti válaszgenerálás.
+- `index.html`: a meglévő VILMOS X chatfelület.
+- `search.js`: a VilmosGPT webes keresője.
+- `ai-core.js`: a korábbi helyi WebLLM motor. A chat már nem használja.
 
-## Beszélgetési előzmények
+## Előzmények
 
-A felület a korábbi beszélgetéseket a `vilmosx-chat-history-v1` localStorage-kulcs alatt tárolja. A modell minden válasznál a legutóbbi 12 üzenetet kapja meg kontextusként.
-
-## Forrásmigráció
-
-A régi `FluxiDev/fluxi-weboldal/vilmosgpt` alkalmazásban a válaszgenerálás főként kézzel írt szabályokra, Wikipedia/DuckDuckGo/Jina webes lekérésekre és külső betöltő szkriptekre épült; nem tartalmazott saját nyelvi modellt. Ezek a hálózati kereső- és API-függőségek nem kerültek át. A VILMOS X új chatfelülete a saját, böngészőben futó nyelvi modellt használja.
-
-## Fejlesztés
-
-A statikus weboldal a GitHub Pages segítségével szolgálható ki. A modell használatához WebGPU-kompatibilis böngésző szükséges.
+A beszélgetések a `vilmosx-chat-history-v1` localStorage-kulcs alatt maradnak. A megjegyzett tények a `vilmosx-search-memory-v1` kulcs alatt vannak.

@@ -142,8 +142,9 @@
           <button class="topbar-button mobile-menu" id="menuButton" type="button" aria-label="Előzmények megnyitása">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <span class="topbar-title" id="modelStatus">HELYI AI · INDÍTÁSRA KÉSZ</span>
+          <span class="topbar-title" id="modelStatus">KERESŐ · WIKI + DUCKDUCKGO</span>
         </div>
+        <button class="topbar-button" id="modeButton" type="button" title="Váltás a VilmosGPT kutatás módra">Keresés</button>
         <button class="topbar-button" id="topNewChatButton" type="button" title="Új beszélgetés">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           <span>Új beszélgetés</span>
@@ -155,7 +156,7 @@
             <div class="welcome-mark"><img src="/logo.jpeg" alt="VILMOS X logó"></div>
             <p class="eyebrow">Magyarul gondolkodva. Veled együtt.</p>
             <h1>Szia, miben segíthetek?</h1>
-            <p class="welcome-copy">A VILMOS X AI-modellje közvetlenül a böngésződben fut. Az első indításkor letöltődik, utána ezen az eszközön dolgozik.</p>
+            <p class="welcome-copy">Kérdezz bármit. A kereső ugyanaz, mint a VilmosGPT-ben: magyar és angol Wikipédia, plusz DuckDuckGo. Kutatás módban több forrást néz át.</p>
             <div class="suggestions" id="suggestions">
               <button class="suggestion" type="button" data-prompt="Magyarázd el egyszerűen, hogyan működik a mesterséges intelligencia.">Magyarázd el egyszerűen a mesterséges intelligenciát</button>
               <button class="suggestion" type="button" data-prompt="Segíts egy jó tanulási tervet készíteni a következő hetemre.">Segíts megtervezni a következő hetemet</button>
@@ -172,7 +173,7 @@
               </button>
             </form>
             <div class="composer-note">
-              <span>A modell ezen az eszközön fut. Az üzeneteid nem kerülnek AI-szerverre.</span>
+              <span>A válasz a netes keresésből jön, ugyanazzal a keresővel, mint a VilmosGPT.</span>
               <span>Enter ↵ küldés · Shift + Enter új sor</span>
             </div>
           </div>
@@ -181,7 +182,7 @@
     </section>
   </div>
   <script type="module">
-    import { getLocalEngine, streamLocalReply } from "./ai-core.js";
+    import { answerUser, setMode, getMode, syncHistory } from "./search.js";
 
     const STORAGE_KEY = "vilmosx-chat-history-v1";
     const $ = id => document.getElementById(id);
@@ -190,6 +191,7 @@
     const historyList = $("historyList"), input = $("promptInput");
     const send = $("sendButton"), form = $("composerForm");
     const status = $("modelStatus");
+    const modeButton = $("modeButton");
 
     let chats = [];
     try {
@@ -198,14 +200,22 @@
     } catch {}
     let active = null;
     let pending = false;
-    let enginePromise = null;
 
     const save = () => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30))); }
-      catch { setStatus("HELYI AI · A TÁRHELY MEGTELT"); }
+      catch { setStatus("KERESŐ · A TÁRHELY MEGTELT"); }
     };
     const current = () => chats.find(chat => chat.id === active) || null;
     const setStatus = value => { status.textContent = value; };
+
+    function refreshMode() {
+      const research = getMode() === "research";
+      modeButton.textContent = research ? "Kutatás" : "Keresés";
+      modeButton.title = research
+        ? "Vissza a sima keresésre"
+        : "Kutatás mód: 20+ forrás, mint a VilmosGPT-ben";
+      if (!pending) setStatus(research ? "KERESŐ · KUTATÁS" : "KERESŐ · WIKI + DUCKDUCKGO");
+    }
 
     function createChat() {
       const chat = {
@@ -308,17 +318,6 @@
       scrollToBottom();
     }
 
-    function warmUpModel() {
-      if (!enginePromise) {
-        enginePromise = getLocalEngine(setStatus).catch(error => {
-          enginePromise = null;
-          setStatus("HELYI AI · INDÍTÁSI HIBA");
-          throw error;
-        });
-      }
-      return enginePromise;
-    }
-
     async function sendMessage(text) {
       if (pending || !text) return;
       const chat = current() || createChat();
@@ -342,33 +341,30 @@
 
       const typing = document.createElement("span");
       typing.className = "typing";
+      typing.setAttribute("aria-label", getMode() === "research" ? "Kutatás" : "Keresés");
       for (let index = 0; index < 3; index++) typing.append(document.createElement("span"));
       node.body.append(typing);
       scrollToBottom();
       updateButton();
+      setStatus(getMode() === "research" ? "KERESŐ · KUTATÁS FOLYIK" : "KERESŐ · KERESÉS…");
 
       try {
-        const engine = await warmUpModel();
+        syncHistory(chat.messages.slice(0, -1));
+        const result = await answerUser(text);
         typing.remove();
-        setStatus("HELYI AI · VÁLASZ KÉSZÜL");
-
-        const history = chat.messages.slice(0, -1);
-        const result = await streamLocalReply(engine, history, chunk => {
-          answer.content += chunk;
-          node.body.textContent = answer.content;
-          scrollToBottom();
-        });
-
-        answer.content = result || answer.content || "Most nem érkezett válasz. Próbáld újra.";
+        answer.content = result || "Nem találtam választ. Próbáld meg másképp megfogalmazni.";
         node.body.textContent = answer.content;
         chat.updatedAt = Date.now();
         save();
-        setStatus("HELYI AI · KÉSZ");
+        setStatus(getMode() === "research" ? "KERESŐ · KUTATÁS KÉSZ" : "KERESŐ · KÉSZ");
       } catch (error) {
         chat.messages.pop();
         node.row.remove();
-        showError(error instanceof Error ? error.message : "Nem sikerült elindítani a helyi AI-modellt.");
-        setStatus("HELYI AI · INDÍTÁSI HIBA");
+        const offline = error && error.code === "OFFLINE";
+        showError(offline
+          ? "Hoppá, most nem tudok keresni. Ellenőrizd az internetkapcsolatot, vagy próbáld újra később."
+          : "Hiba történt a keresés közben. Próbáld újra.");
+        setStatus(offline ? "KERESŐ · NINCS HÁLÓZAT" : "KERESŐ · HIBA");
       } finally {
         pending = false;
         updateButton();
@@ -391,6 +387,11 @@
 
     $("newChatButton").addEventListener("click", newChat);
     $("topNewChatButton").addEventListener("click", newChat);
+    modeButton.addEventListener("click", () => {
+      if (pending) return;
+      setMode(getMode() === "research" ? "learn" : "research");
+      refreshMode();
+    });
     $("menuButton").addEventListener("click", () => shell.classList.toggle("sidebar-open"));
     $("mobileBackdrop").addEventListener("click", closeMenu);
     $("suggestions").addEventListener("click", event => {
@@ -398,9 +399,6 @@
       if (button) sendMessage(button.dataset.prompt);
     });
 
-    input.addEventListener("focus", () => {
-      warmUpModel().catch(() => {});
-    });
     input.addEventListener("input", resizeInput);
     input.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -418,8 +416,7 @@
 
     render();
     resizeInput();
-    if (!("gpu" in navigator)) setStatus("HELYI AI · WEBGPU SZÜKSÉGES");
-    else setStatus("HELYI AI · BETÖLTÉSRE KÉSZ");
+    refreshMode();
   </script>
 </body>
 </html>

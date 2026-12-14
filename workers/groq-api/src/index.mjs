@@ -261,7 +261,7 @@ const worker = {
     const models = ["openai/gpt-oss-120b", "qwen/qwen3-32b", "openai/gpt-oss-20b"];
     const start = Math.floor(Math.random() * keys.length);
     const keyPool = Array.from({ length: Math.min(keys.length, 6) }, (_, i) => keys[(start + i) % keys.length]);
-    const deadline = Date.now() + 90_000;
+    const deadline = Date.now() + 70_000;
     let upstream;
     let sawRateLimit = false;
     let sawAuthFailure = false;

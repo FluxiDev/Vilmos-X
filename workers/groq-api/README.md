@@ -6,6 +6,9 @@ each client IP to 8 requests per minute with a Durable Object.
 
 ## Deploy
 
+For local development, copy `.dev.vars.example` to `.dev.vars` and replace the
+placeholder locally. `.dev.vars` is git-ignored; never commit a real key.
+
 The `vilmosx.hu` DNS zone must be managed by Cloudflare for the configured
 `api.vilmosx.hu` route to work. The Worker tries several Groq models and can
 rotate among up to six configured API keys across requests; each request tries

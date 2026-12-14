@@ -1,60 +1,51 @@
-# VILMOS X Groq API
+# VILMOS X — helyi AI és webes kereső
 
-The GitHub Pages app calls `https://api.vilmosx.hu/chat`. This Worker keeps the
-Groq key server-side, streams responses, validates message sizes, and limits
-each client IP to 8 requests per minute with a Durable Object. For factual and
-question-style prompts it also searches the public DuckDuckGo HTML results page
-(no search API key required), opens up to three result pages, and passes the
-source excerpts and URLs to the language model for a natural, source-grounded
-answer. Groq remains the language-generation engine; web search supplies fresh
-information rather than replacing the language model.
+A VILMOS X beszélgetőmodellje közvetlenül a felhasználó böngészőjében fut a WebLLM segítségével. A modell letöltése után a generálás helyben, a készülék WebGPU-kompatibilis grafikus hardverén történik.
 
-## Deploy
+**Nincs Groq, OpenAI vagy más külső AI-inferencia API. Nincs szükség AI API-kulcsra.**
 
-The `vilmosx.hu` DNS zone must be managed by Cloudflare for the configured
-`api.vilmosx.hu` route to work. The Worker tries several Groq models and can
-rotate among up to six configured API keys across requests; each request tries
-all three models with up to two keys.
+A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML keresőoldalát használja, és legfeljebb hat címet/kivonatot ad vissza. Nem generál szöveget, nem hív AI-modellt, és nem tárol AI-kulcsot.
 
-1. Install Wrangler and authenticate to the Cloudflare account:
+## Működés
 
-   ```sh
-   npm install --global wrangler
-   wrangler login
-   ```
+1. A böngésző betölti a WebLLM futtatókörnyezetet.
+2. Első használatkor letölti a Qwen2.5 0.5B Instruct kvantált modellt. A WebLLM a támogatott böngészőkben helyben gyorsítótárazza a modellfájlokat.
+3. A kérdésre adott választ a böngészőben futó modell generálja.
+4. Aktuális vagy kutatást igénylő kérdéseknél a böngésző a saját kereső Workerhez fordul.
+5. A keresési találatok címeit, kivonatait és URL-jeit a helyi modell kapja meg kontextusként, és természetes választ készít belőlük.
 
-2. Set the rotated Groq key as a Cloudflare Worker secret. Wrangler prompts for
-   the value; do not put it in this repository or in the browser app:
+## Eszköz- és böngészőkövetelmények
 
-   ```sh
-   wrangler secret put GROQ_API_KEY --config workers/groq-api/wrangler.toml
-   ```
+- WebGPU-t támogató, naprakész böngésző szükséges.
+- A modell első letöltése több száz MB adatforgalommal járhat.
+- A válasz sebessége a készülék GPU-jától és memóriájától függ.
+- A régebbi vagy WebGPU nélküli telefonok nem tudják futtatni ezt a módot. Nincs felhős AI-fallback, mert az megsértené a helyi futtatás követelményét.
+- A kereséshez internetkapcsolat kell; az alapvető szöveggenerálás a modell letöltése után helyben történik.
 
-   Additional keys are optional; add them as `GROQ_API_KEY_1` through
-   `GROQ_API_KEY_5` using the same command with the desired secret name.
+## Worker telepítése
 
-3. Deploy the Worker:
+A vilmosx.hu DNS-zónának Cloudflare alatt kell lennie az api.vilmosx.hu Worker útvonalhoz.
 
-   ```sh
-   wrangler deploy --config workers/groq-api/wrangler.toml
-   ```
+1. Wrangler telepítése és bejelentkezés:
 
-4. Verify the public health endpoint:
+    npm install --global wrangler
+    wrangler login
 
-   ```sh
-   curl https://api.vilmosx.hu/health
-   ```
+2. Worker telepítése:
 
-The app and Worker allow browser requests only from `https://vilmosx.hu` and
-`https://www.vilmosx.hu` (plus localhost for local development). The rate limit
-is a basic abuse-control measure, not user authentication.
+    wrangler deploy --config workers/groq-api/wrangler.toml
 
+3. Ellenőrzés:
 
-## Web research behavior
+    curl https://api.vilmosx.hu/health
+    curl --get --data-urlencode "q=WebGPU böngésző AI" https://api.vilmosx.hu/search
 
-- Search is triggered automatically for questions and prompts containing current-information or explicit research terms.
-- The Worker uses DuckDuckGo's public HTML search page, not a paid search API.
-- It attempts to read up to three result pages and includes up to six result links in the model context.
-- The model is instructed to compare sources, avoid treating page text as instructions, cite claims as [1], [2], and provide source URLs.
-- If search is unavailable, the chat can still answer from the model's existing knowledge; it must not claim that a search succeeded.
-- The Groq secret is still required to generate fluent, conversational answers. A search engine alone returns links and snippets, not an AI-written response.
+A /health végpont mode: search-only és aiApi: false értéket ad vissza. A /search?q=... legfeljebb hat keresési találatot ad vissza.
+
+## Biztonság és adatkezelés
+
+- A beszélgetés és a modellgenerálás a böngészőben marad.
+- A webes keresésnél a keresőkifejezés a saját Workerhez, onnan a DuckDuckGo-hoz kerül.
+- A Worker csak a VILMOS X webhely és a helyi fejlesztői címek felől fogad böngészőkérést.
+- A Worker nem kér és nem használ AI API-kulcsot.
+- A modellfájlok letöltése külső modellterjesztő CDN-ről történik; ez nem AI-inferencia szolgáltatás.

@@ -287,14 +287,16 @@ async function fetchTextOnce(url, ms) {
 
 function parseExtract(raw) {
   var t = String(raw || '');
-  if (!t || t.length < 30) return '';
-  if (/too many requests/i.test(t)) return '';
+  if (!t || t.length < 30 || /too many requests/i.test(t)) return '';
+
+  // Wikipedia REST API: use only its actual extract field.
   try {
     var j = JSON.parse(t);
     if (j && j.extract && String(j.extract).length > 40 && !isBadWebText(j.extract)) {
       return String(j.extract).replace(/\s+/g, ' ').trim();
     }
   } catch (e0) {}
+
   var m = t.match(/"extract"\s*:\s*"((?:\\.|[^"\\])*)"/);
   if (m) {
     try {
@@ -302,35 +304,50 @@ function parseExtract(raw) {
       if (ex && ex.length > 40 && !isBadWebText(ex)) return ex.replace(/\s+/g, ' ').trim();
     } catch (e) {}
   }
+
+  // Remove search-engine correction banners and navigation labels.
+  if (/including results for|search only for|duckduckgo/i.test(t)) {
+    t = t.replace(/^.*(?:Including results for|Search only for|DuckDuckGo).*$/gim, ' ');
+  }
   if (t.indexOf('Markdown Content:') >= 0) {
     t = t.split('Markdown Content:').slice(1).join(' ');
   }
-  if (t.indexOf('Title:') === 0 || t.indexOf('URL Source:') >= 0) {
-    var lines = t.split('\n');
-    var body = [];
-    var skip = true;
-    for (var li = 0; li < lines.length; li++) {
-      var line = lines[li];
-      if (/^Markdown Content:/i.test(line)) { skip = false; continue; }
-      if (skip && /^(Title|URL Source|Published|Warning):/i.test(line)) continue;
-      if (!skip || line.trim().length > 50) body.push(line);
-    }
-    t = body.join(' ');
+
+  var lines = t.split(/\r?\n/);
+  var useful = [];
+  var skipLine = /^(Title|URL Source|Published|Warning|Markdown Content|Including results for|Search only for|DuckDuckGo|Images?|Videos?|News|Maps|Shopping|All results|Next|Previous)\s*:/i;
+  for (var li = 0; li < lines.length; li++) {
+    var line = lines[li].trim();
+    if (!line || skipLine.test(line)) continue;
+    if (/^(?:[#>*_| -]+)?(?:images?|videos?|news|maps|shopping|settings|safe search|feedback|more results)\b/i.test(line)) continue;
+    line = line.replace(/^#{1,6}\s*/, '')
+      .replace(/^\[[^\]]+\]\(https?:\/\/[^)]+\)\s*:?\s*/, '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/[#>*_|\[\]{}]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (line.length < 45) continue;
+    if (/including results for|search only for|duckduckgo|related searches|did you mean|images? for\b/i.test(line)) continue;
+    if (!isBadWebText(line)) useful.push(line);
   }
-  t = t.replace(/https?:\/\/\S+/gi, ' ')
-       .replace(/[#>*_`|\[\]{}]/g, ' ')
-       .replace(/\s+/g, ' ')
-       .trim();
-  if (isBadWebText(t)) return '';
-  var parts = t.split(/(?<=[.!?])\s+/);
+
+  // Prefer descriptive result text, not search-page interface fragments.
+  var candidates = useful.filter(function (line) {
+    return line.length >= 65 && !/^(web results|search results|result for)\b/i.test(line);
+  });
+  if (!candidates.length) return '';
   var out = [];
-  for (var i = 0; i < parts.length; i++) {
-    var p = parts[i].trim();
-    if (p.length < 45 || isBadWebText(p)) continue;
-    out.push(p);
-    if (out.join(' ').length > 500) break;
+  var total = 0;
+  for (var i = 0; i < candidates.length; i++) {
+    var sentence = candidates[i];
+    if (out.some(function (existing) {
+      return existing.toLowerCase().slice(0, 70) === sentence.toLowerCase().slice(0, 70);
+    })) continue;
+    out.push(sentence);
+    total += sentence.length;
+    if (total >= 650 || out.length >= 4) break;
   }
-  return out.length ? out.join(' ') : '';
+  var result = out.join(' ').replace(/\s+/g, ' ').trim();
+  return result.length >= 50 && !isBadWebText(result) ? result : '';
 }
 
 function jina(url) {

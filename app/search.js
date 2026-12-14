@@ -259,6 +259,16 @@ async function fetchOneUrl(url, ms) {
   if (typeof isOnline === 'function' && !isOnline()) {
     var err = new Error('offline'); err.code = 'OFFLINE'; throw err;
   }
+  var text = await fetchTextOnce(url, ms);
+  if (text) return text;
+  // Jina néha 401-et ad névtelen kérésre. Ilyenkor ugyanazt a Wikipedia/DuckDuckGo címet közvetlenül kérjük le.
+  if (String(url).indexOf('https://r.jina.ai/') === 0) {
+    return fetchTextOnce(String(url).slice('https://r.jina.ai/'.length), ms);
+  }
+  return null;
+}
+
+async function fetchTextOnce(url, ms) {
   try {
     var c = new AbortController();
     var t = setTimeout(function () { c.abort(); }, ms || 7000);

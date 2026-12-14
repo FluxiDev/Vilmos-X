@@ -308,10 +308,14 @@ function parseExtract(raw) {
     } catch (e) {}
   }
 
-  // Remove search-engine correction banners and navigation labels.
-  if (/including results for|search only for|duckduckgo/i.test(t)) {
-    t = t.replace(/^.*(?:Including results for|Search only for|DuckDuckGo).*$/gim, ' ');
-  }
+  // Remove DuckDuckGo's correction banner and UI labels, even when Jina
+  // places several elements on one line. Keep the actual result title/snippet.
+  t = t
+    .replace(/Including results for\\s+[^(\\r\\n]+/gi, ' ')
+    .replace(/Search only for\\s+[^(\\r\\n]+/gi, ' ')
+    .replace(/DuckDuckGo/gi, ' ')
+    .replace(/!?\\s*Image\\s*\\d+\\s*/gi, ' ')
+    .replace(/^.*(?:Including results for|Search only for|DuckDuckGo).*$/gim, ' ');
   if (t.indexOf('Markdown Content:') >= 0) {
     t = t.split('Markdown Content:').slice(1).join(' ');
   }
@@ -360,6 +364,8 @@ function jina(url) {
 function cleanTopic(question) {
   var q = String(question || '').trim();
   var topic = q
+    .replace(/^honnan\s+jött\s+(?:a\s+)?(.+?)\s+neve\s*[?.!]*$/i, '$1')
+    .replace(/^honnan\s+ered\s+(?:a\s+)?(.+?)\s+neve\s*[?.!]*$/i, '$1')
     .replace(/^(mi az a|mi a|mi az|mit jelent|mi ez a|mi ez|what is|what are|who is|define|hogyan|how)\s+/i, '')
     .replace(/[?.!]+$/g, '')
     .trim() || q;

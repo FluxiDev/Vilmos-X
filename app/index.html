@@ -1,15 +1,12 @@
 <!doctype html>
-<html lang="hu">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Beszélgess a VILMOS X magyar nyelvű AI-asszisztensével.">
+  <meta name="description" content="Chat with the VILMOS X assistant.">
   <link rel="icon" type="image/jpeg" href="/logo.jpeg">
   <title>VILMOS X — AI asszisztens</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
@@ -17,8 +14,8 @@
       --muted: #777;
       --line: #e9e9e9;
       --soft: #f7f7f7;
-      --mono: "DM Mono", monospace;
-      --sans: "Manrope", Arial, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     }
     * { box-sizing: border-box }
     html, body { width: 100%; height: 100%; margin: 0 }
@@ -49,10 +46,8 @@
     .mobile-menu { display: none }
     .chat-viewport { display: flex; flex: 1; flex-direction: column; align-items: center; overflow: auto; min-height: 0; padding: 0 24px }
     .chat-content { display: flex; flex: 1; flex-direction: column; width: min(100%, 790px); min-height: 100%; padding: 44px 0 26px }
-    .welcome { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 340px; padding: 12px 0 44px; text-align: center; animation: rise-in .55s ease both }
-    .welcome-mark { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; margin-bottom: 23px; border: 1px solid #e8e8e8; border-radius: 17px; background: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.06) }
-    .welcome-mark img { width: 100%; height: 100%; object-fit: cover }
-    .eyebrow { margin: 0 0 10px; color: #777; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase }
+    .welcome { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 12px 0 24px; text-align: center; animation: rise-in .55s ease both }
+    .welcome-mark { display: block; width: 76px; height: 76px; flex: 0 0 76px; overflow: hidden; margin: 0 0 22px; border-radius: 16px; object-fit: cover }
     h1 { margin: 0; font-size: clamp(29px, 5vw, 43px); font-weight: 700; letter-spacing: -.075em; line-height: 1.15 }
     .welcome-copy { max-width: 410px; margin: 13px 0 25px; color: #777; font-size: 12px; line-height: 1.8 }
     .suggestions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: min(100%, 570px); text-align: left }
@@ -84,10 +79,24 @@
     .composer-note { display: flex; justify-content: space-between; gap: 10px; margin: 8px 3px 0; color: #999; font-size: 9px; line-height: 1.5 }
     .composer-note span:last-child { white-space: nowrap }
     .mobile-backdrop { display: none }
+    .app-shell.welcome-only { display: block; }
+    .app-shell.welcome-only .sidebar,
+    .app-shell.welcome-only .topbar { display: none; }
+    .app-shell.welcome-only .workspace { height: 100dvh; }
+    .app-shell.welcome-only .chat-content { padding-top: 28px; }
+    .app-shell.welcome-only .welcome-copy,
+    .app-shell.welcome-only .eyebrow,
+    .app-shell.welcome-only .suggestions { display: none; }
+    .app-shell.welcome-only:not(.interface-active) .composer-note { display: none; }
+    .app-shell.welcome-only .welcome-mark { width: 92px; height: 92px; flex-basis: 92px; margin-bottom: 20px; }
+    .app-shell.interface-active.welcome-only { display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .app-shell.interface-active.welcome-only .sidebar { display: flex; }
+    .app-shell.interface-active.welcome-only .topbar { display: flex; }
     @keyframes rise-in { from { opacity: 0; transform: translateY(9px) } to { opacity: 1; transform: translateY(0) } }
     @keyframes pulse { 0%, 60%, 100% { opacity: .35; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
     @media(max-width:720px) {
       .app-shell { display: block }
+      .app-shell.interface-active.welcome-only { display: block; }
       .sidebar { position: fixed; z-index: 8; inset: 0 auto 0 0; width: min(82vw, 290px); height: 100%; transform: translateX(-105%); transition: transform .22s ease; box-shadow: 12px 0 30px rgba(0,0,0,.08) }
       .app-shell.sidebar-open .sidebar { transform: translateX(0) }
       .mobile-backdrop { position: fixed; z-index: 7; inset: 0; display: block; visibility: hidden; border: 0; background: rgba(0,0,0,.22); opacity: 0; transition: opacity .2s, visibility .2s }
@@ -98,8 +107,8 @@
       .topbar-title { font-size: 8px }
       .chat-viewport { padding: 0 15px }
       .chat-content { padding: 28px 0 16px }
-      .welcome { min-height: 300px; padding-bottom: 31px }
-      .welcome-mark { width: 48px; height: 48px; margin-bottom: 19px }
+      .welcome { min-height: 0; padding-bottom: 18px }
+      .welcome-mark { width: 76px; height: 76px; flex-basis: 76px; margin-bottom: 18px }
       h1 { font-size: clamp(29px, 8vw, 39px) }
       .welcome-copy { max-width: 330px; margin-bottom: 21px; font-size: 11px }
       .suggestions { grid-template-columns: 1fr; gap: 7px; max-width: 430px }
@@ -118,63 +127,55 @@
   </style>
 </head>
 <body>
-  <div class="app-shell" id="appShell">
-    <aside class="sidebar" id="sidebar" aria-label="Beszélgetések">
-      <a class="brand" href="/" aria-label="VILMOS X főoldal">
+  <div class="app-shell welcome-only" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Conversation history" data-i18n-attr="aria-label:history">
+      <a class="brand" href="/" aria-label="VILMOS X home" data-i18n-attr="aria-label:home">
         <img src="/logo.jpeg" alt="">
         <span>VILMOS X</span>
       </a>
-      <button class="new-chat" id="newChatButton" type="button">
+      <button class="new-chat" id="newChatButton" type="button" data-i18n="newChat">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        Új beszélgetés
+        New chat
       </button>
-      <p class="history-label">Előzmények</p>
-      <nav class="history-list" id="historyList" aria-label="Korábbi beszélgetések"></nav>
+      <p class="history-label" data-i18n="history">History</p>
+      <nav class="history-list" id="historyList" aria-label="Previous conversations" data-i18n-attr="aria-label:history"></nav>
       <div class="sidebar-foot">
-        A beszélgetéseid csak ezen az eszközön tárolódnak.
-        <br><a href="/">← Vissza a VILMOS X oldalára</a>
+        <span data-i18n="localStorage">Your conversations are stored on this device only.</span>
+        <br><a href="/" data-i18n="backHome">← Back to VILMOS X home</a>
       </div>
     </aside>
-    <button class="mobile-backdrop" id="mobileBackdrop" type="button" aria-label="Menü bezárása" tabindex="-1"></button>
+    <button class="mobile-backdrop" id="mobileBackdrop" type="button" aria-label="Close menu" data-i18n-attr="aria-label:closeMenu" tabindex="-1"></button>
     <section class="workspace">
       <header class="topbar">
         <div class="topbar-actions">
-          <button class="topbar-button mobile-menu" id="menuButton" type="button" aria-label="Előzmények megnyitása">
+          <button class="topbar-button mobile-menu" id="menuButton" type="button" aria-label="Open conversation history" data-i18n-attr="aria-label:openHistory">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <span class="topbar-title" id="modelStatus">KERESŐ · WIKI + DUCKDUCKGO</span>
+          <span class="topbar-title" id="modelStatus">SEARCH · WIKI + DUCKDUCKGO</span>
         </div>
-        <button class="topbar-button" id="modeButton" type="button" title="Váltás a VilmosGPT kutatás módra">Keresés</button>
-        <button class="topbar-button" id="topNewChatButton" type="button" title="Új beszélgetés">
+        <button class="topbar-button" id="modeButton" type="button" title="Switch to research mode" data-i18n-attr="title:modeTitle">Search</button>
+        <button class="topbar-button" id="topNewChatButton" type="button" title="New chat" data-i18n-attr="title:newChat">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-          <span>Új beszélgetés</span>
+          <span data-i18n="newChat">New chat</span>
         </button>
       </header>
       <div class="chat-viewport" id="chatViewport">
         <main class="chat-content">
           <section class="welcome" id="welcome">
-            <div class="welcome-mark"><img src="/logo.jpeg" alt="VILMOS X logó"></div>
-            <p class="eyebrow">Magyarul gondolkodva. Veled együtt.</p>
-            <h1>Szia, miben segíthetek?</h1>
-            <p class="welcome-copy">Kérdezz bármit. A kereső ugyanaz, mint a VilmosGPT-ben: magyar és angol Wikipédia, plusz DuckDuckGo. Kutatás módban több forrást néz át.</p>
-            <div class="suggestions" id="suggestions">
-              <button class="suggestion" type="button" data-prompt="Magyarázd el egyszerűen, hogyan működik a mesterséges intelligencia.">Magyarázd el egyszerűen a mesterséges intelligenciát</button>
-              <button class="suggestion" type="button" data-prompt="Segíts egy jó tanulási tervet készíteni a következő hetemre.">Segíts megtervezni a következő hetemet</button>
-              <button class="suggestion" type="button" data-prompt="Adj ötleteket egy kreatív hétvégi projekthez.">Adj ötleteket egy kreatív projekthez</button>
-              <button class="suggestion" type="button" data-prompt="Írj egy rövid, kedves üzenetet, amivel megköszönhetek valamit.">Segíts megfogalmazni egy üzenetet</button>
-            </div>
+            <img class="welcome-mark" src="/logo.jpeg" alt="VILMOS X">
+            <h1 id="welcomeTitle">How can I help?</h1>
           </section>
-          <section class="messages" id="messages" aria-live="polite" aria-label="Beszélgetés"></section>
+          <section class="messages" id="messages" aria-live="polite"></section>
           <div class="composer-wrap">
             <form class="composer" id="composerForm">
-              <textarea id="promptInput" rows="1" maxlength="4000" aria-label="Üzenet" placeholder="Kérdezz bármit…"></textarea>
-              <button class="send-button" id="sendButton" type="submit" aria-label="Üzenet küldése" disabled>
+              <textarea id="promptInput" rows="1" maxlength="4000" aria-label="Message" placeholder="Ask anything…" data-i18n-attr="aria-label:message;placeholder:placeholder"></textarea>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Send message" data-i18n-attr="aria-label:send" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
               </button>
             </form>
             <div class="composer-note">
-              <span>A válasz a netes keresésből jön, ugyanazzal a keresővel, mint a VilmosGPT.</span>
-              <span>Enter ↵ küldés · Shift + Enter új sor</span>
+              <span data-i18n="composerNote">Answers are based on web search.</span>
+              <span data-i18n="keyboardHint">Enter to send · Shift + Enter for a new line</span>
             </div>
           </div>
         </main>
@@ -193,6 +194,358 @@
     const status = $("modelStatus");
     const modeButton = $("modeButton");
 
+    const translations = {
+      en: {
+        greeting: "How can I help?", newChat: "New chat", history: "History",
+        localStorage: "Your conversations are stored on this device only.",
+        backHome: "← Back to VILMOS X home", closeMenu: "Close menu",
+        openHistory: "Open conversation history", modeTitle: "Switch to research mode",
+        search: "Search", research: "Research", placeholder: "Ask anything…",
+        message: "Message", send: "Send message", welcomeCopy: "Ask anything. Search with Wikipedia and DuckDuckGo, or switch to research mode for more sources.",
+        composerNote: "Answers are based on web search.",
+        keyboardHint: "Enter to send · Shift + Enter for a new line",
+        emptyHistory: "No conversations yet", searchStatus: "SEARCH · WIKI + DUCKDUCKGO",
+        researchStatus: "SEARCH · RESEARCH", searchProgress: "SEARCH · SEARCHING…",
+        researchProgress: "SEARCH · RESEARCHING", done: "SEARCH · DONE",
+        researchDone: "SEARCH · RESEARCH COMPLETE", noStorage: "SEARCH · STORAGE FULL",
+        noAnswer: "I couldn't find an answer. Try rephrasing your question.",
+        offline: "I can't search right now. Check your internet connection and try again.",
+        error: "Something went wrong while searching. Please try again.",
+        noNetwork: "SEARCH · OFFLINE", failed: "SEARCH · ERROR", home: "VILMOS X home"
+      },
+      hu: {
+        greeting: "Szia, miben segíthetek?", newChat: "Új beszélgetés", history: "Előzmények",
+        localStorage: "A beszélgetéseid csak ezen az eszközön tárolódnak.",
+        backHome: "← Vissza a VILMOS X főoldalára", closeMenu: "Menü bezárása",
+        openHistory: "Beszélgetési előzmények megnyitása", modeTitle: "Váltás kutatási módra",
+        search: "Keresés", research: "Kutatás", placeholder: "Kérdezz bármit…",
+        message: "Üzenet", send: "Üzenet küldése",
+        welcomeCopy: "Kérdezz bármit. Keress a Wikipédián és a DuckDuckGón, vagy válts kutatási módra több forrásért.",
+        composerNote: "A válaszok internetes keresésen alapulnak.",
+        keyboardHint: "Enter küldés · Shift + Enter új sor",
+        emptyHistory: "Még nincs beszélgetés", searchStatus: "KERESŐ · WIKI + DUCKDUCKGO",
+        researchStatus: "KERESŐ · KUTATÁS", searchProgress: "KERESŐ · KERESÉS…",
+        researchProgress: "KERESŐ · KUTATÁS FOLYIK", done: "KERESŐ · KÉSZ",
+        researchDone: "KERESŐ · KUTATÁS KÉSZ", noStorage: "KERESŐ · A TÁRHELY MEGTELT",
+        noAnswer: "Nem találtam választ. Próbáld másképp megfogalmazni.",
+        offline: "Most nem tudok keresni. Ellenőrizd az internetkapcsolatot, vagy próbáld újra később.",
+        error: "Hiba történt a keresés közben. Próbáld újra.",
+        noNetwork: "KERESŐ · NINCS HÁLÓZAT", failed: "KERESŐ · HIBA", home: "VILMOS X főoldal"
+      },
+      de: {
+        greeting: "Wie kann ich helfen?", newChat: "Neuer Chat", history: "Verlauf",
+        localStorage: "Deine Gespräche werden nur auf diesem Gerät gespeichert.",
+        backHome: "← Zurück zur VILMOS-X-Startseite", closeMenu: "Menü schließen",
+        openHistory: "Gesprächsverlauf öffnen", modeTitle: "Zum Recherchemodus wechseln",
+        search: "Suche", research: "Recherche", placeholder: "Frag einfach …",
+        message: "Nachricht", send: "Nachricht senden", welcomeCopy: "Stelle eine Frage. Suche mit Wikipedia und DuckDuckGo oder wechsle für weitere Quellen in den Recherchemodus.",
+        composerNote: "Antworten basieren auf einer Websuche.", keyboardHint: "Enter zum Senden · Umschalt + Enter für eine neue Zeile",
+        emptyHistory: "Noch keine Gespräche", searchStatus: "SUCHE · WIKI + DUCKDUCKGO",
+        researchStatus: "SUCHE · RECHERCHE", searchProgress: "SUCHE · SUCHT …",
+        researchProgress: "SUCHE · RECHERCHIERT", done: "SUCHE · FERTIG",
+        researchDone: "SUCHE · RECHERCHE ABGESCHLOSSEN", noStorage: "SUCHE · SPEICHER VOLL",
+        noAnswer: "Keine Antwort gefunden. Formuliere deine Frage anders.",
+        offline: "Die Suche ist gerade nicht verfügbar. Prüfe deine Internetverbindung.",
+        error: "Bei der Suche ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+        noNetwork: "SUCHE · OFFLINE", failed: "SUCHE · FEHLER", home: "VILMOS-X-Startseite"
+      },
+      es: {
+        greeting: "¿Cómo puedo ayudarte?", newChat: "Nuevo chat", history: "Historial",
+        localStorage: "Tus conversaciones solo se guardan en este dispositivo.",
+        backHome: "← Volver a la página principal de VILMOS X", closeMenu: "Cerrar menú",
+        openHistory: "Abrir historial de conversaciones", modeTitle: "Cambiar al modo de investigación",
+        search: "Buscar", research: "Investigar", placeholder: "Pregúntame lo que quieras…",
+        message: "Mensaje", send: "Enviar mensaje", welcomeCopy: "Pregunta lo que quieras. Busca con Wikipedia y DuckDuckGo o cambia al modo de investigación para consultar más fuentes.",
+        composerNote: "Las respuestas se basan en búsquedas web.", keyboardHint: "Enter para enviar · Mayús + Enter para una nueva línea",
+        emptyHistory: "Aún no hay conversaciones", searchStatus: "BÚSQUEDA · WIKI + DUCKDUCKGO",
+        researchStatus: "BÚSQUEDA · INVESTIGACIÓN", searchProgress: "BÚSQUEDA · BUSCANDO…",
+        researchProgress: "BÚSQUEDA · INVESTIGANDO", done: "BÚSQUEDA · LISTA",
+        researchDone: "BÚSQUEDA · INVESTIGACIÓN COMPLETA", noStorage: "BÚSQUEDA · ALMACENAMIENTO LLENO",
+        noAnswer: "No encontré una respuesta. Prueba a reformular la pregunta.",
+        offline: "No puedo buscar ahora. Comprueba tu conexión a Internet.",
+        error: "Se produjo un error durante la búsqueda. Inténtalo de nuevo.",
+        noNetwork: "BÚSQUEDA · SIN CONEXIÓN", failed: "BÚSQUEDA · ERROR", home: "página principal de VILMOS X"
+      },
+      fr: {
+        greeting: "Comment puis-je vous aider ?", newChat: "Nouvelle discussion", history: "Historique",
+        localStorage: "Vos conversations sont enregistrées uniquement sur cet appareil.",
+        backHome: "← Retour à l’accueil de VILMOS X", closeMenu: "Fermer le menu",
+        openHistory: "Ouvrir l’historique des conversations", modeTitle: "Passer en mode recherche approfondie",
+        search: "Recherche", research: "Recherche approfondie", placeholder: "Posez votre question…",
+        message: "Message", send: "Envoyer le message", welcomeCopy: "Posez une question. Recherchez avec Wikipédia et DuckDuckGo, ou passez en mode approfondi pour consulter plus de sources.",
+        composerNote: "Les réponses sont basées sur une recherche web.", keyboardHint: "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
+        emptyHistory: "Aucune conversation", searchStatus: "RECHERCHE · WIKI + DUCKDUCKGO",
+        researchStatus: "RECHERCHE · APPROFONDIE", searchProgress: "RECHERCHE EN COURS…",
+        researchProgress: "RECHERCHE APPROFONDIE EN COURS", done: "RECHERCHE · TERMINÉE",
+        researchDone: "RECHERCHE APPROFONDIE · TERMINÉE", noStorage: "RECHERCHE · STOCKAGE PLEIN",
+        noAnswer: "Je n’ai pas trouvé de réponse. Essayez de reformuler votre question.",
+        offline: "Recherche indisponible. Vérifiez votre connexion Internet.",
+        error: "Une erreur est survenue pendant la recherche. Réessayez.",
+        noNetwork: "RECHERCHE · HORS LIGNE", failed: "RECHERCHE · ERREUR", home: "accueil de VILMOS X"
+      },
+      it: {
+        greeting: "Come posso aiutarti?", newChat: "Nuova chat", history: "Cronologia",
+        localStorage: "Le conversazioni sono salvate solo su questo dispositivo.",
+        backHome: "← Torna alla pagina iniziale di VILMOS X", closeMenu: "Chiudi menu",
+        openHistory: "Apri la cronologia delle conversazioni", modeTitle: "Passa alla modalità ricerca approfondita",
+        search: "Cerca", research: "Ricerca", placeholder: "Chiedimi quello che vuoi…",
+        message: "Messaggio", send: "Invia messaggio", welcomeCopy: "Chiedi quello che vuoi. Cerca con Wikipedia e DuckDuckGo o passa alla modalità ricerca per più fonti.",
+        composerNote: "Le risposte si basano sulla ricerca web.", keyboardHint: "Invio per inviare · Maiusc + Invio per una nuova riga",
+        emptyHistory: "Ancora nessuna conversazione", searchStatus: "RICERCA · WIKI + DUCKDUCKGO",
+        researchStatus: "RICERCA APPROFONDITA", searchProgress: "RICERCA IN CORSO…",
+        researchProgress: "RICERCA APPROFONDITA IN CORSO", done: "RICERCA · COMPLETATA",
+        researchDone: "RICERCA APPROFONDITA · COMPLETATA", noStorage: "RICERCA · SPAZIO ESAURITO",
+        noAnswer: "Non ho trovato una risposta. Prova a riformulare la domanda.",
+        offline: "Ricerca non disponibile. Controlla la connessione Internet.",
+        error: "Si è verificato un errore durante la ricerca. Riprova.",
+        noNetwork: "RICERCA · OFFLINE", failed: "RICERCA · ERRORE", home: "pagina iniziale di VILMOS X"
+      },
+      pt: {
+        greeting: "Como posso ajudar?", newChat: "Nova conversa", history: "Histórico",
+        localStorage: "As conversas ficam guardadas apenas neste dispositivo.",
+        backHome: "← Voltar à página inicial da VILMOS X", closeMenu: "Fechar menu",
+        openHistory: "Abrir histórico de conversas", modeTitle: "Mudar para o modo de pesquisa aprofundada",
+        search: "Pesquisar", research: "Pesquisa", placeholder: "Pergunte o que quiser…",
+        message: "Mensagem", send: "Enviar mensagem", welcomeCopy: "Pergunte o que quiser. Pesquise na Wikipédia e no DuckDuckGo ou use o modo de pesquisa para consultar mais fontes.",
+        composerNote: "As respostas baseiam-se em pesquisas na web.", keyboardHint: "Enter para enviar · Shift + Enter para nova linha",
+        emptyHistory: "Ainda não há conversas", searchStatus: "PESQUISA · WIKI + DUCKDUCKGO",
+        researchStatus: "PESQUISA APROFUNDADA", searchProgress: "A PESQUISAR…",
+        researchProgress: "PESQUISA APROFUNDADA EM CURSO", done: "PESQUISA · CONCLUÍDA",
+        researchDone: "PESQUISA APROFUNDADA · CONCLUÍDA", noStorage: "PESQUISA · ARMAZENAMENTO CHEIO",
+        noAnswer: "Não encontrei uma resposta. Tente reformular a pergunta.",
+        offline: "Não consigo pesquisar agora. Verifique a ligação à Internet.",
+        error: "Ocorreu um erro durante a pesquisa. Tente novamente.",
+        noNetwork: "PESQUISA · SEM LIGAÇÃO", failed: "PESQUISA · ERRO", home: "página inicial da VILMOS X"
+      },
+      pl: {
+        greeting: "W czym mogę pomóc?", newChat: "Nowy czat", history: "Historia",
+        localStorage: "Rozmowy są zapisywane tylko na tym urządzeniu.",
+        backHome: "← Wróć na stronę główną VILMOS X", closeMenu: "Zamknij menu",
+        openHistory: "Otwórz historię rozmów", modeTitle: "Przełącz na tryb dokładnego wyszukiwania",
+        search: "Szukaj", research: "Dokładne wyszukiwanie", placeholder: "O co chcesz zapytać…",
+        message: "Wiadomość", send: "Wyślij wiadomość", welcomeCopy: "Zapytaj o cokolwiek. Szukaj w Wikipedii i DuckDuckGo lub przełącz na tryb dokładnego wyszukiwania.",
+        composerNote: "Odpowiedzi są oparte na wyszukiwaniu w sieci.", keyboardHint: "Enter — wyślij · Shift + Enter — nowa linia",
+        emptyHistory: "Brak rozmów", searchStatus: "WYSZUKIWANIE · WIKI + DUCKDUCKGO",
+        researchStatus: "WYSZUKIWANIE · DOKŁADNE", searchProgress: "WYSZUKIWANIE…",
+        researchProgress: "DOKŁADNE WYSZUKIWANIE…", done: "WYSZUKIWANIE · GOTOWE",
+        researchDone: "DOKŁADNE WYSZUKIWANIE · GOTOWE", noStorage: "WYSZUKIWANIE · BRAK MIEJSCA",
+        noAnswer: "Nie znalazłem odpowiedzi. Spróbuj zadać pytanie inaczej.",
+        offline: "Wyszukiwanie jest niedostępne. Sprawdź połączenie z internetem.",
+        error: "Wystąpił błąd podczas wyszukiwania. Spróbuj ponownie.",
+        noNetwork: "WYSZUKIWANIE · OFFLINE", failed: "WYSZUKIWANIE · BŁĄD", home: "stronę główną VILMOS X"
+      },
+      ja: {
+        greeting: "どのようにお手伝いできますか？", newChat: "新しいチャット", history: "履歴",
+        localStorage: "会話はこのデバイスにのみ保存されます。",
+        backHome: "← VILMOS X のホームに戻る", closeMenu: "メニューを閉じる",
+        openHistory: "会話履歴を開く", modeTitle: "リサーチモードに切り替え",
+        search: "検索", research: "リサーチ", placeholder: "何でも聞いてください…",
+        message: "メッセージ", send: "メッセージを送信", welcomeCopy: "何でも質問してください。Wikipedia と DuckDuckGo で検索できます。リサーチモードではさらに多くの情報源を確認します。",
+        composerNote: "回答はウェブ検索に基づいています。", keyboardHint: "Enter で送信 · Shift + Enter で改行",
+        emptyHistory: "会話はまだありません", searchStatus: "検索 · WIKI + DUCKDUCKGO",
+        researchStatus: "検索 · リサーチ", searchProgress: "検索中…", researchProgress: "リサーチ中…",
+        done: "検索完了", researchDone: "リサーチ完了", noStorage: "保存容量がいっぱいです",
+        noAnswer: "回答が見つかりませんでした。質問を言い換えてください。",
+        offline: "現在検索できません。インターネット接続を確認してください。",
+        error: "検索中にエラーが発生しました。もう一度お試しください。",
+        noNetwork: "オフライン", failed: "検索エラー", home: "VILMOS X ホーム"
+      },
+      zh: {
+        greeting: "我能为你做些什么？", newChat: "新对话", history: "历史记录",
+        localStorage: "对话仅保存在此设备上。", backHome: "← 返回 VILMOS X 首页",
+        closeMenu: "关闭菜单", openHistory: "打开对话历史", modeTitle: "切换到深入研究模式",
+        search: "搜索", research: "深入研究", placeholder: "随时向我提问…",
+        message: "消息", send: "发送消息", welcomeCopy: "随时提问。可使用维基百科和 DuckDuckGo 搜索，或切换到深入研究模式查看更多来源。",
+        composerNote: "回答基于网络搜索。", keyboardHint: "Enter 发送 · Shift + Enter 换行",
+        emptyHistory: "暂无对话", searchStatus: "搜索 · WIKI + DUCKDUCKGO",
+        researchStatus: "深入研究", searchProgress: "正在搜索…", researchProgress: "正在深入研究…",
+        done: "搜索完成", researchDone: "研究完成", noStorage: "存储空间已满",
+        noAnswer: "未找到答案，请尝试换一种方式提问。",
+        offline: "目前无法搜索，请检查网络连接后重试。",
+        error: "搜索时出错，请重试。", noNetwork: "离线", failed: "搜索错误", home: "VILMOS X 首页"
+      },
+      ar: {
+        greeting: "كيف يمكنني مساعدتك؟", newChat: "محادثة جديدة", history: "السجل",
+        localStorage: "تُحفظ محادثاتك على هذا الجهاز فقط.", backHome: "← العودة إلى صفحة VILMOS X الرئيسية",
+        closeMenu: "إغلاق القائمة", openHistory: "فتح سجل المحادثات", modeTitle: "التبديل إلى وضع البحث المتعمق",
+        search: "بحث", research: "بحث متعمق", placeholder: "اسأل ما تريد…",
+        message: "رسالة", send: "إرسال الرسالة", welcomeCopy: "اسأل ما تريد. ابحث باستخدام ويكيبيديا وDuckDuckGo أو انتقل إلى وضع البحث المتعمق لمصادر إضافية.",
+        composerNote: "الإجابات مبنية على البحث في الويب.", keyboardHint: "Enter للإرسال · Shift + Enter لسطر جديد",
+        emptyHistory: "لا توجد محادثات بعد", searchStatus: "بحث · WIKI + DUCKDUCKGO",
+        researchStatus: "بحث متعمق", searchProgress: "جارٍ البحث…", researchProgress: "جارٍ البحث المتعمق…",
+        done: "اكتمل البحث", researchDone: "اكتمل البحث المتعمق", noStorage: "مساحة التخزين ممتلئة",
+        noAnswer: "لم أجد إجابة. حاول إعادة صياغة سؤالك.",
+        offline: "لا يمكنني البحث الآن. تحقق من اتصال الإنترنت.",
+        error: "حدث خطأ أثناء البحث. حاول مرة أخرى.", noNetwork: "دون اتصال", failed: "خطأ في البحث", home: "صفحة VILMOS X الرئيسية"
+      },
+      ru: {
+        greeting: "Чем я могу помочь?", newChat: "Новый чат", history: "История",
+        localStorage: "Переписки хранятся только на этом устройстве.",
+        backHome: "← На главную страницу VILMOS X", closeMenu: "Закрыть меню",
+        openHistory: "Открыть историю переписки", modeTitle: "Переключить режим исследования",
+        search: "Поиск", research: "Исследование", placeholder: "Задайте любой вопрос…",
+        message: "Сообщение", send: "Отправить сообщение", welcomeCopy: "Задайте любой вопрос. Ищите в Википедии и DuckDuckGo или включите режим исследования для большего числа источников.",
+        composerNote: "Ответы основаны на поиске в интернете.", keyboardHint: "Enter — отправить · Shift + Enter — новая строка",
+        emptyHistory: "Пока нет переписок", searchStatus: "ПОИСК · WIKI + DUCKDUCKGO",
+        researchStatus: "ПОИСК · ИССЛЕДОВАНИЕ", searchProgress: "ПОИСК…",
+        researchProgress: "ИДЁТ ИССЛЕДОВАНИЕ…", done: "ПОИСК · ГОТОВО",
+        researchDone: "ИССЛЕДОВАНИЕ ЗАВЕРШЕНО", noStorage: "ПОИСК · НЕТ МЕСТА",
+        noAnswer: "Не удалось найти ответ. Попробуйте переформулировать вопрос.",
+        offline: "Сейчас поиск недоступен. Проверьте подключение к интернету.",
+        error: "Во время поиска произошла ошибка. Попробуйте ещё раз.",
+        noNetwork: "ПОИСК · НЕТ СЕТИ", failed: "ПОИСК · ОШИБКА", home: "главную страницу VILMOS X"
+      },
+      tr: {
+        greeting: "Nasıl yardımcı olabilirim?", newChat: "Yeni sohbet", history: "Geçmiş",
+        localStorage: "Sohbetlerin yalnızca bu cihazda saklanır.",
+        backHome: "← VILMOS X ana sayfasına dön", closeMenu: "Menüyü kapat",
+        openHistory: "Sohbet geçmişini aç", modeTitle: "Araştırma moduna geç",
+        search: "Ara", research: "Araştırma", placeholder: "İstediğini sor…",
+        message: "Mesaj", send: "Mesajı gönder", welcomeCopy: "İstediğini sor. Wikipedia ve DuckDuckGo'da ara veya daha fazla kaynak için araştırma moduna geç.",
+        composerNote: "Yanıtlar web aramasına dayanır.", keyboardHint: "Göndermek için Enter · Yeni satır için Shift + Enter",
+        emptyHistory: "Henüz sohbet yok", searchStatus: "ARAMA · WIKI + DUCKDUCKGO",
+        researchStatus: "ARAMA · ARAŞTIRMA", searchProgress: "ARANIYOR…",
+        researchProgress: "ARAŞTIRILIYOR…", done: "ARAMA · TAMAMLANDI",
+        researchDone: "ARAŞTIRMA · TAMAMLANDI", noStorage: "ARAMA · DEPOLAMA DOLU",
+        noAnswer: "Yanıt bulamadım. Soruyu farklı şekilde ifade etmeyi dene.",
+        offline: "Şu anda arama yapamıyorum. İnternet bağlantını kontrol et.",
+        error: "Arama sırasında bir hata oluştu. Tekrar dene.",
+        noNetwork: "ARAMA · ÇEVRİMDIŞI", failed: "ARAMA · HATA", home: "VILMOS X ana sayfası"
+      },
+      nl: {
+        greeting: "Waarmee kan ik je helpen?", newChat: "Nieuw gesprek", history: "Geschiedenis",
+        localStorage: "Je gesprekken worden alleen op dit apparaat opgeslagen.",
+        backHome: "← Terug naar de startpagina van VILMOS X", closeMenu: "Menu sluiten",
+        openHistory: "Gespreksgeschiedenis openen", modeTitle: "Overschakelen naar onderzoeksmodus",
+        search: "Zoeken", research: "Onderzoek", placeholder: "Stel gerust een vraag…",
+        message: "Bericht", send: "Bericht versturen", welcomeCopy: "Stel een vraag. Zoek met Wikipedia en DuckDuckGo of schakel over naar de onderzoeksmodus voor meer bronnen.",
+        composerNote: "Antwoorden zijn gebaseerd op zoekresultaten.", keyboardHint: "Enter om te verzenden · Shift + Enter voor een nieuwe regel",
+        emptyHistory: "Nog geen gesprekken", searchStatus: "ZOEKEN · WIKI + DUCKDUCKGO",
+        researchStatus: "ZOEKEN · ONDERZOEK", searchProgress: "BEZIG MET ZOEKEN…",
+        researchProgress: "BEZIG MET ONDERZOEK…", done: "ZOEKEN · KLAAR",
+        researchDone: "ONDERZOEK · KLAAR", noStorage: "ZOEKEN · OPSLAG VOL",
+        noAnswer: "Ik kon geen antwoord vinden. Probeer je vraag anders te formuleren.",
+        offline: "Zoeken is nu niet beschikbaar. Controleer je internetverbinding.",
+        error: "Er is een fout opgetreden tijdens het zoeken. Probeer het opnieuw.",
+        noNetwork: "ZOEKEN · OFFLINE", failed: "ZOEKEN · FOUT", home: "startpagina van VILMOS X"
+      },
+      cs: {
+        greeting: "S čím vám mohu pomoci?", newChat: "Nový chat", history: "Historie",
+        localStorage: "Konverzace se ukládají pouze do tohoto zařízení.",
+        backHome: "← Zpět na hlavní stránku VILMOS X", closeMenu: "Zavřít nabídku",
+        openHistory: "Otevřít historii konverzací", modeTitle: "Přepnout do režimu výzkumu",
+        search: "Hledat", research: "Výzkum", placeholder: "Na co se chcete zeptat…",
+        message: "Zpráva", send: "Odeslat zprávu", welcomeCopy: "Zeptejte se na cokoli. Hledejte na Wikipedii a DuckDuckGo nebo přepněte do režimu výzkumu pro více zdrojů.",
+        composerNote: "Odpovědi vycházejí z vyhledávání na webu.", keyboardHint: "Enter odešle · Shift + Enter přidá nový řádek",
+        emptyHistory: "Zatím žádné konverzace", searchStatus: "HLEDÁNÍ · WIKI + DUCKDUCKGO",
+        researchStatus: "HLEDÁNÍ · VÝZKUM", searchProgress: "HLEDÁNÍ…", researchProgress: "PROBÍHÁ VÝZKUM…",
+        done: "HLEDÁNÍ · HOTOVO", researchDone: "VÝZKUM · DOKONČEN",
+        noStorage: "HLEDÁNÍ · ÚLOŽIŠTĚ JE PLNÉ", noAnswer: "Odpověď se nepodařilo najít. Zkuste otázku přeformulovat.",
+        offline: "Nyní nemohu vyhledávat. Zkontrolujte připojení k internetu.",
+        error: "Při vyhledávání došlo k chybě. Zkuste to znovu.",
+        noNetwork: "HLEDÁNÍ · OFFLINE", failed: "HLEDÁNÍ · CHYBA", home: "hlavní stránku VILMOS X"
+      },
+      sk: {
+        greeting: "Ako vám môžem pomôcť?", newChat: "Nový chat", history: "História",
+        localStorage: "Konverzácie sa ukladajú iba v tomto zariadení.",
+        backHome: "← Späť na hlavnú stránku VILMOS X", closeMenu: "Zavrieť ponuku",
+        openHistory: "Otvoriť históriu konverzácií", modeTitle: "Prepnúť do režimu výskumu",
+        search: "Hľadať", research: "Výskum", placeholder: "Na čo sa chcete opýtať…",
+        message: "Správa", send: "Odoslať správu", welcomeCopy: "Opýtajte sa na čokoľvek. Hľadajte na Wikipédii a DuckDuckGo alebo prepnite do režimu výskumu pre viac zdrojov.",
+        composerNote: "Odpovede vychádzajú z vyhľadávania na webe.", keyboardHint: "Enter odošle · Shift + Enter pridá nový riadok",
+        emptyHistory: "Zatiaľ žiadne konverzácie", searchStatus: "HĽADANIE · WIKI + DUCKDUCKGO",
+        researchStatus: "HĽADANIE · VÝSKUM", searchProgress: "HĽADANIE…", researchProgress: "PREBIEHA VÝSKUM…",
+        done: "HĽADANIE · HOTOVO", researchDone: "VÝSKUM · DOKONČENÝ",
+        noStorage: "HĽADANIE · ÚLOŽISKO JE PLNÉ", noAnswer: "Odpoveď sa nepodarilo nájsť. Skúste otázku preformulovať.",
+        offline: "Teraz nemôžem vyhľadávať. Skontrolujte internetové pripojenie.",
+        error: "Pri vyhľadávaní sa vyskytla chyba. Skúste to znova.",
+        noNetwork: "HĽADANIE · OFFLINE", failed: "HĽADANIE · CHYBA", home: "hlavnú stránku VILMOS X"
+      },
+      ro: {
+        greeting: "Cu ce te pot ajuta?", newChat: "Conversație nouă", history: "Istoric",
+        localStorage: "Conversațiile sunt păstrate doar pe acest dispozitiv.",
+        backHome: "← Înapoi la pagina principală VILMOS X", closeMenu: "Închide meniul",
+        openHistory: "Deschide istoricul conversațiilor", modeTitle: "Comută la modul de cercetare",
+        search: "Caută", research: "Cercetare", placeholder: "Întreabă orice…",
+        message: "Mesaj", send: "Trimite mesajul", welcomeCopy: "Întreabă orice. Caută pe Wikipedia și DuckDuckGo sau treci la modul de cercetare pentru mai multe surse.",
+        composerNote: "Răspunsurile se bazează pe căutări web.", keyboardHint: "Enter pentru trimitere · Shift + Enter pentru rând nou",
+        emptyHistory: "Nu există conversații", searchStatus: "CĂUTARE · WIKI + DUCKDUCKGO",
+        researchStatus: "CĂUTARE · CERCETARE", searchProgress: "SE CAUTĂ…", researchProgress: "CERCETARE ÎN CURS…",
+        done: "CĂUTARE · GATA", researchDone: "CERCETARE · FINALIZATĂ",
+        noStorage: "CĂUTARE · SPAȚIU DE STOCARE PLIN", noAnswer: "Nu am găsit un răspuns. Încearcă să reformulezi întrebarea.",
+        offline: "Nu pot căuta acum. Verifică conexiunea la internet.",
+        error: "A apărut o eroare în timpul căutării. Încearcă din nou.",
+        noNetwork: "CĂUTARE · OFFLINE", failed: "CĂUTARE · EROARE", home: "pagina principală VILMOS X"
+      },
+      uk: {
+        greeting: "Чим я можу допомогти?", newChat: "Нова розмова", history: "Історія",
+        localStorage: "Розмови зберігаються лише на цьому пристрої.",
+        backHome: "← На головну сторінку VILMOS X", closeMenu: "Закрити меню",
+        openHistory: "Відкрити історію розмов", modeTitle: "Перейти до режиму дослідження",
+        search: "Пошук", research: "Дослідження", placeholder: "Запитайте про що завгодно…",
+        message: "Повідомлення", send: "Надіслати повідомлення", welcomeCopy: "Запитайте про що завгодно. Шукайте у Вікіпедії та DuckDuckGo або перейдіть у режим дослідження для додаткових джерел.",
+        composerNote: "Відповіді базуються на пошуку в інтернеті.", keyboardHint: "Enter — надіслати · Shift + Enter — новий рядок",
+        emptyHistory: "Розмов поки немає", searchStatus: "ПОШУК · WIKI + DUCKDUCKGO",
+        researchStatus: "ПОШУК · ДОСЛІДЖЕННЯ", searchProgress: "ПОШУК…",
+        researchProgress: "ТРИВАЄ ДОСЛІДЖЕННЯ…", done: "ПОШУК · ГОТОВО",
+        researchDone: "ДОСЛІДЖЕННЯ · ЗАВЕРШЕНО", noStorage: "ПОШУК · НЕМАЄ МІСЦЯ",
+        noAnswer: "Не вдалося знайти відповідь. Спробуйте переформулювати запитання.",
+        offline: "Зараз не вдається шукати. Перевірте підключення до інтернету.",
+        error: "Під час пошуку сталася помилка. Спробуйте ще раз.",
+        noNetwork: "ПОШУК · НЕМАЄ МЕРЕЖІ", failed: "ПОШУК · ПОМИЛКА", home: "головну сторінку VILMOS X"
+      },
+      hi: {
+        greeting: "मैं आपकी क्या मदद कर सकता हूँ?", newChat: "नई चैट", history: "बातचीत का इतिहास",
+        localStorage: "आपकी बातचीत केवल इसी डिवाइस पर सेव होती है।",
+        backHome: "← VILMOS X होम पेज पर वापस जाएँ", closeMenu: "मेन्यू बंद करें",
+        openHistory: "बातचीत का इतिहास खोलें", modeTitle: "रिसर्च मोड पर जाएँ",
+        search: "खोजें", research: "रिसर्च", placeholder: "कुछ भी पूछें…",
+        message: "संदेश", send: "संदेश भेजें", welcomeCopy: "कुछ भी पूछें। Wikipedia और DuckDuckGo पर खोजें या अधिक स्रोतों के लिए रिसर्च मोड चुनें।",
+        composerNote: "जवाब वेब खोज पर आधारित हैं।", keyboardHint: "भेजने के लिए Enter · नई पंक्ति के लिए Shift + Enter",
+        emptyHistory: "अभी कोई बातचीत नहीं", searchStatus: "खोज · WIKI + DUCKDUCKGO",
+        researchStatus: "खोज · रिसर्च", searchProgress: "खोज जारी है…", researchProgress: "रिसर्च जारी है…",
+        done: "खोज पूरी हुई", researchDone: "रिसर्च पूरी हुई", noStorage: "स्टोरेज भर गया है",
+        noAnswer: "जवाब नहीं मिला। सवाल को दूसरे तरीके से पूछें।",
+        offline: "अभी खोज नहीं कर सकता। अपना इंटरनेट कनेक्शन जाँचें।",
+        error: "खोज के दौरान त्रुटि हुई। फिर से कोशिश करें।",
+        noNetwork: "खोज · ऑफ़लाइन", failed: "खोज · त्रुटि", home: "VILMOS X होम पेज"
+      }
+    };
+    const regionLanguages = {
+      HU: "hu", GB: "en", US: "en", CA: "en", AU: "en", NZ: "en", DE: "de",
+      AT: "de", CH: "de", ES: "es", MX: "es", AR: "es", CO: "es", FR: "fr",
+      BE: "fr", IT: "it", PT: "pt", BR: "pt", NL: "nl", PL: "pl", CZ: "cs",
+      SK: "sk", RO: "ro", MD: "ro", UA: "uk", RU: "ru", TR: "tr", JP: "ja",
+      CN: "zh", TW: "zh", HK: "zh", SG: "zh", MY: "zh", SA: "ar", EG: "ar",
+      AE: "ar", IN: "hi", IE: "en", SE: "en", NO: "en", DK: "en", FI: "en"
+    };
+    const locales = [...(navigator.languages || []), navigator.language].filter(Boolean);
+    let locale = locales.find(value => translations[value.toLowerCase().split("-")[0]]);
+    let language = locale ? locale.toLowerCase().split("-")[0] : "";
+    if (!language) {
+      for (const value of locales) {
+        const region = value.split("-")[1]?.toUpperCase();
+        if (regionLanguages[region]) { language = regionLanguages[region]; break; }
+      }
+    }
+    if (!translations[language]) language = "en";
+    const t = key => translations[language][key] || translations.en[key] || key;
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.title = `VILMOS X — ${t("greeting")}`;
+    document.querySelector('meta[name="description"]').content = `VILMOS X — ${t("greeting")}`;
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+      element.textContent = t(element.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-attr]").forEach(element => {
+      element.dataset.i18nAttr.split(";").forEach(pair => {
+        const [attribute, key] = pair.split(":");
+        if (attribute && key) element.setAttribute(attribute, t(key));
+      });
+    });
+    $("welcomeTitle").textContent = t("greeting");
+    $("promptInput").placeholder = t("placeholder");
+
     let chats = [];
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -203,24 +556,22 @@
 
     const save = () => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 30))); }
-      catch { setStatus("KERESŐ · A TÁRHELY MEGTELT"); }
+      catch { setStatus(t("noStorage")); }
     };
     const current = () => chats.find(chat => chat.id === active) || null;
     const setStatus = value => { status.textContent = value; };
 
     function refreshMode() {
       const research = getMode() === "research";
-      modeButton.textContent = research ? "Kutatás" : "Keresés";
-      modeButton.title = research
-        ? "Vissza a sima keresésre"
-        : "Kutatás mód: 20+ forrás, mint a VilmosGPT-ben";
-      if (!pending) setStatus(research ? "KERESŐ · KUTATÁS" : "KERESŐ · WIKI + DUCKDUCKGO");
+      modeButton.textContent = research ? t("research") : t("search");
+      modeButton.title = research ? t("search") : t("modeTitle");
+      if (!pending) setStatus(research ? t("researchStatus") : t("searchStatus"));
     }
 
     function createChat() {
       const chat = {
         id: crypto.randomUUID(),
-        title: "Új beszélgetés",
+        title: t("newChat"),
         updatedAt: Date.now(),
         messages: []
       };
@@ -261,7 +612,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "history-item" + (chat.id === active ? " active" : "");
-        button.textContent = chat.title || "Új beszélgetés";
+        button.textContent = chat.title || t("newChat");
         button.addEventListener("click", () => {
           if (!pending) {
             active = chat.id;
@@ -275,7 +626,7 @@
       if (!historyList.childElementCount) {
         const empty = document.createElement("span");
         empty.className = "history-item";
-        empty.textContent = "Még nincs beszélgetés";
+        empty.textContent = t("emptyHistory");
         historyList.append(empty);
       }
     }
@@ -283,6 +634,7 @@
     function render() {
       const chat = current();
       const hasMessages = !!(chat && chat.messages.length);
+      shell.classList.toggle("welcome-only", !hasMessages);
       welcome.hidden = hasMessages;
       messages.replaceChildren();
       messages.hidden = !hasMessages;
@@ -341,30 +693,28 @@
 
       const typing = document.createElement("span");
       typing.className = "typing";
-      typing.setAttribute("aria-label", getMode() === "research" ? "Kutatás" : "Keresés");
+      typing.setAttribute("aria-label", getMode() === "research" ? t("research") : t("search"));
       for (let index = 0; index < 3; index++) typing.append(document.createElement("span"));
       node.body.append(typing);
       scrollToBottom();
       updateButton();
-      setStatus(getMode() === "research" ? "KERESŐ · KUTATÁS FOLYIK" : "KERESŐ · KERESÉS…");
+      setStatus(getMode() === "research" ? t("researchProgress") : t("searchProgress"));
 
       try {
         syncHistory(chat.messages.slice(0, -1));
         const result = await answerUser(text);
         typing.remove();
-        answer.content = result || "Nem találtam választ. Próbáld meg másképp megfogalmazni.";
+        answer.content = result || t("noAnswer");
         node.body.textContent = answer.content;
         chat.updatedAt = Date.now();
         save();
-        setStatus(getMode() === "research" ? "KERESŐ · KUTATÁS KÉSZ" : "KERESŐ · KÉSZ");
+        setStatus(getMode() === "research" ? t("researchDone") : t("done"));
       } catch (error) {
         chat.messages.pop();
         node.row.remove();
         const offline = error && error.code === "OFFLINE";
-        showError(offline
-          ? "Hoppá, most nem tudok keresni. Ellenőrizd az internetkapcsolatot, vagy próbáld újra később."
-          : "Hiba történt a keresés közben. Próbáld újra.");
-        setStatus(offline ? "KERESŐ · NINCS HÁLÓZAT" : "KERESŐ · HIBA");
+        showError(offline ? t("offline") : t("error"));
+        setStatus(offline ? t("noNetwork") : t("failed"));
       } finally {
         pending = false;
         updateButton();
@@ -394,12 +744,8 @@
     });
     $("menuButton").addEventListener("click", () => shell.classList.toggle("sidebar-open"));
     $("mobileBackdrop").addEventListener("click", closeMenu);
-    $("suggestions").addEventListener("click", event => {
-      const button = event.target.closest("[data-prompt]");
-      if (button) sendMessage(button.dataset.prompt);
-    });
-
     input.addEventListener("input", resizeInput);
+    input.addEventListener("focus", () => shell.classList.add("interface-active"));
     input.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();

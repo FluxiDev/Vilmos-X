@@ -4,7 +4,7 @@ A VILMOS X beszélgetőmodellje közvetlenül a felhasználó böngészőjében 
 
 **Nincs Groq, OpenAI vagy más külső AI-inferencia API. Nincs szükség AI API-kulcsra.**
 
-A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML keresőoldalát használja, és legfeljebb hat címet/kivonatot ad vissza. Nem generál szöveget, nem hív AI-modellt, és nem tárol AI-kulcsot.
+A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML keresőoldalát használja, és legfeljebb hat találatot ad vissza; a legjobb három nyilvános találati oldalt rövid szövegrészletért meg is nyitja. Nem generál szöveget, nem hív AI-modellt, és nem tárol AI-kulcsot.
 
 ## Működés
 
@@ -12,7 +12,7 @@ A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML
 2. Első használatkor letölti a Qwen2.5 0.5B Instruct kvantált modellt. A WebLLM a támogatott böngészőkben helyben gyorsítótárazza a modellfájlokat.
 3. A kérdésre adott választ a böngészőben futó modell generálja.
 4. Aktuális vagy kutatást igénylő kérdéseknél a böngésző a saját kereső Workerhez fordul.
-5. A keresési találatok címeit, kivonatait és URL-jeit a helyi modell kapja meg kontextusként, és természetes választ készít belőlük.
+5. A keresési találatok címeit, kivonatait, URL-jeit és legfeljebb három oldal rövid szövegrészletét a helyi modell kapja meg kontextusként, és természetes választ készít belőlük.
 
 ## Eszköz- és böngészőkövetelmények
 
@@ -40,7 +40,7 @@ A vilmosx.hu DNS-zónának Cloudflare alatt kell lennie az api.vilmosx.hu Worker
     curl https://api.vilmosx.hu/health
     curl --get --data-urlencode "q=WebGPU böngésző AI" https://api.vilmosx.hu/search
 
-A /health végpont mode: search-only és aiApi: false értéket ad vissza. A /search?q=... legfeljebb hat keresési találatot ad vissza.
+A /health végpont mode: search-only és aiApi: false értéket ad vissza. A /search?q=... legfeljebb hat keresési találatot ad vissza, és legfeljebb három nyilvános oldalt olvas be rövid szövegrészletért.
 
 ## Biztonság és adatkezelés
 

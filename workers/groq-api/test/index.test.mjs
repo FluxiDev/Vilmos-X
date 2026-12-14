@@ -71,6 +71,47 @@ test("chat endpoint proxies and streams a valid Groq response", async () => {
   }
 });
 
+test("question prompts research the web and pass source context to the language model", async () => {
+  const originalFetch = globalThis.fetch;
+  let groqMessages = [];
+  globalThis.fetch = async (url, options = {}) => {
+    const target = String(url);
+    if (target.startsWith("https://html.duckduckgo.com/")) {
+      return new Response(
+        '<div class="result"><a class="result__a" href="https://example.com/vilmos">Példa forrás</a><a class="result__snippet">Hasznos keresési kivonat.</a></div>',
+        { status: 200, headers: { "Content-Type": "text/html" } },
+      );
+    }
+    if (target === "https://example.com/vilmos") {
+      return new Response("<html><body>" + "Ellenőrizhető háttérinformáció. ".repeat(12) + "</body></html>", {
+        status: 200,
+        headers: { "Content-Type": "text/html" },
+      });
+    }
+    if (target === "https://api.groq.com/openai/v1/chat/completions") {
+      groqMessages = JSON.parse(options.body).messages;
+      return new Response('data: {"choices":[{"delta":{"content":"Itt a válasz."}}]}\\n\\ndata: [DONE]\\n\\n', {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    }
+    throw new Error("Unexpected request: " + target);
+  };
+  try {
+    const response = await worker.fetch(
+      chatRequest({ messages: [{ role: "user", content: "Mi a VILMOS X?" }] }),
+      makeEnv(),
+    );
+    assert.equal(response.status, 200);
+    const research = groqMessages.find((message) => message.role === "system" && message.content.includes("INTERNETES KUTATÁSI EREDMÉNYEK"));
+    assert.ok(research);
+    assert.match(research.content, /https:\\/\\/example\\.com\\/vilmos/);
+    assert.match(research.content, /Példa forrás/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("chat endpoint retries another model when the first Groq model is unavailable", async () => {
   const originalFetch = globalThis.fetch;
   const models = [];

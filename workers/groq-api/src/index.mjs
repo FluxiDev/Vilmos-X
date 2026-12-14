@@ -100,7 +100,11 @@ const worker = {
     if (url.pathname !== "/chat") return jsonResponse({ error: "Az útvonal nem található." }, 404, origin);
     if (request.method !== "POST") return jsonResponse({ error: "Nem támogatott metódus." }, 405, origin);
     if (!ALLOWED_ORIGINS.has(origin)) return jsonResponse({ error: "Tiltott eredet." }, 403, origin);
-    if (!env.GROQ_API_KEY) return jsonResponse({ error: "A Groq API-kulcs még nincs beállítva a szerveren." }, 503, origin);
+    const keys = [env.GROQ_API_KEY, ...[1, 2, 3, 4, 5].map((i) => env[`GROQ_API_KEY_${i}`])]
+      .flatMap((value) => (value || "").split(/[\s,;]+/))
+      .map((key) => key.trim())
+      .filter((key, index, all) => key && all.indexOf(key) === index);
+    if (keys.length === 0) return jsonResponse({ error: "A Groq API-kulcs még nincs beállítva a szerveren." }, 503, origin);
 
     const contentLength = Number(request.headers.get("Content-Length") || 0);
     if (contentLength > MAX_BODY_BYTES) return jsonResponse({ error: "A kérés túl nagy." }, 413, origin);
@@ -133,40 +137,55 @@ const worker = {
       );
     }
 
+    const models = ["openai/gpt-oss-120b", "qwen/qwen3-32b", "openai/gpt-oss-20b"];
+    const start = Math.floor(Math.random() * keys.length);
+    const keyPool = Array.from({ length: Math.min(keys.length, 6) }, (_, i) => keys[(start + i) % keys.length]);
+    const deadline = Date.now() + 90_000;
     let upstream;
-    try {
-      upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
-          "Content-Type": "application/json",
-          "Accept": "text/event-stream",
-        },
-        body: JSON.stringify({
-          model: "openai/gpt-oss-120b",
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...validated.messages],
-          max_completion_tokens: 2048,
-          temperature: 0.7,
-          stream: true,
-        }),
-        signal: AbortSignal.timeout(90_000),
-      });
-    } catch (error) {
-      if (error?.name === "TimeoutError" || error?.name === "AbortError") {
-        return jsonResponse({ error: "A válasz túl sokáig tartott. Próbáld újra." }, 504, origin);
+    let sawRateLimit = false;
+    let sawAuthFailure = false;
+    let sawTimeout = false;
+    let attempts = 0;
+    while (attempts < 6 && Date.now() < deadline) {
+      const model = models[attempts % models.length];
+      const key = keyPool[Math.floor(attempts / models.length) % keyPool.length];
+      attempts++;
+      try {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${key}`,
+            "Content-Type": "application/json",
+            "Accept": "text/event-stream",
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...validated.messages],
+            max_completion_tokens: 2048,
+            temperature: 0.7,
+            stream: true,
+          }),
+          signal: AbortSignal.timeout(Math.max(1, Math.min(20_000, deadline - Date.now()))),
+        });
+        if (response.ok) {
+          upstream = response;
+          break;
+        }
+        sawRateLimit ||= response.status === 429;
+        sawAuthFailure ||= response.status === 401 || response.status === 403;
+        await response.body?.cancel();
+      } catch (error) {
+        sawTimeout ||= error?.name === "TimeoutError" || error?.name === "AbortError";
       }
-      return jsonResponse({ error: "Nem sikerült elérni az AI-szolgáltatást." }, 502, origin);
     }
 
-    if (!upstream.ok) {
-      await upstream.body?.cancel();
-      const status = upstream.status === 429 ? 429 : 502;
-      const message = upstream.status === 401 || upstream.status === 403
-        ? "A Groq API-kulcs hibás vagy lejárt."
-        : upstream.status === 429
-          ? "A Groq szolgáltatás jelenleg túlterhelt. Próbáld újra később."
-          : "Az AI-szolgáltatás most nem tudott válaszolni.";
-      return jsonResponse({ error: message }, status, origin);
+    if (!upstream) {
+      if (sawTimeout) return jsonResponse({ error: "A válasz túl sokáig tartott. Próbáld újra." }, 504, origin);
+      if (sawAuthFailure) return jsonResponse({ error: "A Groq API-kulcs hibás vagy lejárt." }, 502, origin);
+      if (sawRateLimit) {
+        return jsonResponse({ error: "A Groq szolgáltatás jelenleg túlterhelt. Próbáld újra később." }, 429, origin);
+      }
+      return jsonResponse({ error: "Az AI-szolgáltatás most nem tudott válaszolni. Próbáld újra később." }, 502, origin);
     }
 
     const headers = new Headers(corsHeaders(origin));

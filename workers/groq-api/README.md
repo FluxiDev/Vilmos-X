@@ -7,7 +7,9 @@ each client IP to 8 requests per minute with a Durable Object.
 ## Deploy
 
 The `vilmosx.hu` DNS zone must be managed by Cloudflare for the configured
-`api.vilmosx.hu` route to work.
+`api.vilmosx.hu` route to work. The Worker tries several Groq models and can
+rotate among up to six configured API keys across requests; each request tries
+all three models with up to two keys.
 
 1. Install Wrangler and authenticate to the Cloudflare account:
 
@@ -22,6 +24,9 @@ The `vilmosx.hu` DNS zone must be managed by Cloudflare for the configured
    ```sh
    wrangler secret put GROQ_API_KEY --config workers/groq-api/wrangler.toml
    ```
+
+   Additional keys are optional; add them as `GROQ_API_KEY_1` through
+   `GROQ_API_KEY_5` using the same command with the desired secret name.
 
 3. Deploy the Worker:
 

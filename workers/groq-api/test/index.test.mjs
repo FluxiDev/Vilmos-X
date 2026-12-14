@@ -71,6 +71,31 @@ test("chat endpoint proxies and streams a valid Groq response", async () => {
   }
 });
 
+test("chat endpoint retries another model when the first Groq model is unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  const models = [];
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    models.push(body.model);
+    if (models.length === 1) return new Response(null, { status: 503 });
+    return new Response('data: {"choices":[{"delta":{"content":"Szia!"}}]}\n\ndata: [DONE]\n\n', {
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+    });
+  };
+  try {
+    const response = await worker.fetch(
+      chatRequest({ messages: [{ role: "user", content: "Szia!" }] }),
+      makeEnv(),
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(models, ["openai/gpt-oss-120b", "qwen/qwen3-32b"]);
+    assert.match(await response.text(), /Szia!/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("chat endpoint applies the per-IP rate limit before contacting Groq", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => {

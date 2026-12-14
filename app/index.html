@@ -437,7 +437,7 @@
           const message = error && error.name === "AbortError"
             ? "A válasz túl sokáig tartott. Próbáld újra."
             : error instanceof TypeError
-              ? "Az AI-szerver még nincs bekötve. A Cloudflare Worker telepítése és a Groq-kulcs beállítása szükséges."
+              ? "Nem sikerült elérni az AI-szervert. Ellenőrizd az internetkapcsolatot és a szerver beállítását."
               : error instanceof Error
                 ? error.message
                 : "Nem sikerült kapcsolódni az asszisztenshez.";

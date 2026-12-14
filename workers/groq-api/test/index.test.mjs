@@ -16,9 +16,15 @@ test("health reports search-only mode without an AI API", async () => {
 test("search returns DuckDuckGo results and CORS headers", async (t) => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
-    assert.match(String(url), /html\.duckduckgo\.com\/html/);
-    const html = '<div class="result"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Farticle">Example article</a><a class="result__snippet">A useful source excerpt.</a></div>';
-    return new Response(html, { status: 200, headers: { "Content-Type": "text/html" } });
+    if (String(url).startsWith("https://html.duckduckgo.com/html/")) {
+      const html = '<div class="result"><a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.com%2Farticle">Example article</a><a class="result__snippet">A useful source excerpt.</a></div>';
+      return new Response(html, { status: 200, headers: { "Content-Type": "text/html" } });
+    }
+    if (String(url) === "https://example.com/article") {
+      const page = "<html><body><p>This is the full source page text. It provides more context than the short search snippet and should be included in the local model research context.</p></body></html>";
+      return new Response(page, { status: 200, headers: { "Content-Type": "text/html" } });
+    }
+    throw new Error("Unexpected test URL: " + url);
   };
   t.after(() => { globalThis.fetch = originalFetch; });
   const response = await worker.fetch(new Request("https://api.vilmosx.hu/search?q=webgpu", { headers: { Origin: origin, "CF-Connecting-IP": "203.0.113.10" } }), env);
@@ -30,6 +36,7 @@ test("search returns DuckDuckGo results and CORS headers", async (t) => {
   assert.equal(body.results[0].title, "Example article");
   assert.equal(body.results[0].url, "https://example.com/article");
   assert.equal(body.results[0].snippet, "A useful source excerpt.");
+  assert.match(body.results[0].content, /full source page text/);
 });
 
 test("search rejects unapproved origins", async () => {

@@ -123,14 +123,14 @@ export default {
     if (url.pathname !== "/search") return json({ error: "Az útvonal nem található." }, 404, origin);
     if (request.method !== "GET") return json({ error: "Nem támogatott metódus." }, 405, origin);
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Tiltott eredet." }, 403, origin);
-    let limitResponse;
-    try { limitResponse = await checkRateLimit(request, env); }
-    catch { return json({ error: "A kereső átmenetileg nem elérhető." }, 503, origin); }
-    if (!limitResponse.ok) return json({ error: "Túl sok keresés érkezett. Próbáld újra egy perc múlva." }, limitResponse.status === 429 ? 429 : 503, origin);
     const query = (url.searchParams.get("q") || "").trim();
     if (query.length < 2 || query.length > 400) {
       return json({ error: "A keresés 2–400 karakter hosszú lehet." }, 400, origin);
     }
+    let limitResponse;
+    try { limitResponse = await checkRateLimit(request, env); }
+    catch { return json({ error: "A kereső átmenetileg nem elérhető." }, 503, origin); }
+    if (!limitResponse.ok) return json({ error: "Túl sok keresés érkezett. Próbáld újra egy perc múlva." }, limitResponse.status === 429 ? 429 : 503, origin);
     try {
       const response = await fetch("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(query), {
         headers: {

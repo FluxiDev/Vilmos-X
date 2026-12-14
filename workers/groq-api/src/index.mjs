@@ -86,7 +86,8 @@ function shouldSearchWeb(query) {
   const patterns = [
     /\?$/, /\b(mi|mit|ki|kit|kik|mikor|hol|merre|miért|hogyan|miként|mennyi|hány|melyik|milyen|mekkora|kinek|kivel)\b/,
     /\b(current|latest|today|tonight|recent|news|price|weather|when|where|who|what|why|how|which|compare|review)\b/,
-    /\b(aktuális|legfrissebb|jelenlegi|mostani|mai|tegnapi|hírek|árfolyam|ára|árak|időjárás|összehasonlít|vélemények|források)\b/,
+    /\b(aktuális|legfrissebb|jelenlegi|mostani|mai|tegnapi|hírek|árfolyam|ára|árak|időjárás|összehasonlít|vélemények|források|keress|kutass|search|research|look up)\b/,
+    /nézz utána|keress rá|kutass utána/,
     /\b(202[5-9]|2030)\b/,
   ];
   return patterns.some((pattern) => pattern.test(text));

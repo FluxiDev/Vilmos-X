@@ -90,7 +90,7 @@ test("question prompts research the web and pass source context to the language 
     }
     if (target === "https://api.groq.com/openai/v1/chat/completions") {
       groqMessages = JSON.parse(options.body).messages;
-      return new Response('data: {"choices":[{"delta":{"content":"Itt a válasz."}}]}\\n\\ndata: [DONE]\\n\\n', {
+      return new Response('data: {"choices":[{"delta":{"content":"Itt a válasz."}}]}\n\ndata: [DONE]\n\n', {
         status: 200,
         headers: { "Content-Type": "text/event-stream" },
       });
@@ -105,7 +105,7 @@ test("question prompts research the web and pass source context to the language 
     assert.equal(response.status, 200);
     const research = groqMessages.find((message) => message.role === "system" && message.content.includes("INTERNETES KUTATÁSI EREDMÉNYEK"));
     assert.ok(research);
-    assert.match(research.content, /https:\\/\\/example\\.com\\/vilmos/);
+    assert.ok(research.content.includes("https://example.com/vilmos"));
     assert.match(research.content, /Példa forrás/);
   } finally {
     globalThis.fetch = originalFetch;

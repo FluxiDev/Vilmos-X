@@ -68,6 +68,31 @@ function parseResults(html) {
   return results;
 }
 
+
+async function loadPageText(rawUrl) {
+  try {
+    const target = new URL(rawUrl);
+    const host = target.hostname.toLowerCase();
+    if (!["http:", "https:"].includes(target.protocol) ||
+        host === "localhost" || host.endsWith(".local") || host.endsWith(".internal") ||
+        /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":")) return "";
+    const response = await fetch(target.href, {
+      redirect: "manual",
+      headers: { "Accept": "text/html,application/xhtml+xml,text/plain", "User-Agent": "Mozilla/5.0 (compatible; VilmosXResearch/1.0; +https://vilmosx.hu)" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok || response.status >= 300) return "";
+    const type = response.headers.get("content-type") || "";
+    if (!type.includes("text/html") && !type.includes("text/plain")) return "";
+    const length = Number(response.headers.get("content-length") || 0);
+    if (length > 1_000_000) return "";
+    const html = (await response.text()).slice(0, 300_000);
+    return textOnly(html).slice(0, 2600);
+  } catch {
+    return "";
+  }
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -96,7 +121,7 @@ export default {
       });
       if (!response.ok) return json({ error: "A kereső jelenleg nem válaszol." }, 502, origin);
       const html = (await response.text()).slice(0, 1_500_000);
-      return json({ query, results: parseResults(html), provider: "DuckDuckGo" }, 200, origin);
+      const results = parseResults(html);\n      const pageTexts = await Promise.all(results.slice(0, 3).map(item => loadPageText(item.url)));\n      results.forEach((item, index) => { item.content = pageTexts[index] || ""; });\n      return json({ query, results, provider: "DuckDuckGo" }, 200, origin);
     } catch {
       return json({ error: "A webes keresés időtúllépés miatt nem sikerült." }, 504, origin);
     }

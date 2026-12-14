@@ -199,7 +199,7 @@ function localSmartAnswer(text, lang) {
   if (lower.indexOf("mi a neved") >= 0 || lower.indexOf("ki vagy") >= 0) return "A nevem VILMOS X. A neten keresek választ a kérdéseidre.";
   if (lower.indexOf("vicc") >= 0) return "Miért nem mondja a számítógép a viccet? Mert a billentyűzeten van egy kis „enter” problémája.";
   if (lower.indexOf("köszönöm") >= 0 || lower.indexOf("koszonom") >= 0) return "Szívesen! Ha van még kérdésed, csak írd meg.";
-  if (/\\bkocsi\\b/.test(lower) && /(honnan|ered|származ|neve|hívják|jött)/i.test(lower)) {
+  if (/\bkocsi\b/i.test(lower) && /(honnan|honan|ered|származ|neve|hívják|hivjak|jöt{1,2}|jott)/i.test(lower)) {
     return "A „kocsi” szó a magyarországi Kocs község nevéből ered. A 15. században itt készítettek olyan könnyű, gyors és kényelmes, ló vontatta járműveket, amelyeket kocsi szekérnek neveztek. A járműtípus Európa-szerte elterjedt, és a neve más nyelvekbe is átkerült (például a német Kutsche és az angol coach szóba).";
   }
   var defKey = extractDefinitionKey(text);
@@ -326,6 +326,8 @@ function parseExtract(raw) {
   for (var li = 0; li < lines.length; li++) {
     var line = lines[li].trim();
     if (!line || skipLine.test(line)) continue;
+    // Never let search-engine redirect URLs or URL-only result rows become an answer.
+    if (/https?:\/\/[^\s)]*(?:uddg=|\/l\/\?|duckduckgo\.com|s\.jina\.ai)/i.test(line)) continue;
     if (/^(?:[#>*_| -]+)?(?:images?|videos?|news|maps|shopping|settings|safe search|feedback|more results)\b/i.test(line)) continue;
     line = line.replace(/^#{1,6}\s*/, '')
       .replace(/^\[[^\]]+\]\(https?:\/\/[^)]+\)\s*:?\s*/, '')
@@ -388,17 +390,19 @@ function buildSearchUrls(question, lang) {
     urls.push(jina('https://hu.wikipedia.org/api/rest_v1/page/summary/' + enc));
     urls.push(jina('https://en.wikipedia.org/api/rest_v1/page/summary/' + enc));
   }
-  urls.push(jina('https://duckduckgo.com/html/?q=' + (lang === 'en' ? encEn : encHu)));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encQ));
+  // Use Jina's dedicated SERP endpoint, not DuckDuckGo's HTML interface.
+  // The HTML endpoint returns navigation and redirect URLs that are not answer content.
+  urls.push('https://s.jina.ai/?q=' + (lang === 'en' ? encEn : encHu));
+  urls.push('https://s.jina.ai/?q=' + encQ);
 
   var isResearch = (typeof currentMode !== 'undefined' && currentMode === 'research');
   if (!isResearch) return urls;
 
   urls.push(jina('https://hu.wikipedia.org/wiki/' + enc));
   urls.push(jina('https://en.wikipedia.org/wiki/' + enc));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encodeURIComponent(topic + ' overview')));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encodeURIComponent(topic + ' guide')));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encodeURIComponent('"' + topic + '"')));
+  urls.push('https://s.jina.ai/?q=' + encodeURIComponent(topic + ' overview'));
+  urls.push('https://s.jina.ai/?q=' + encodeURIComponent(topic + ' guide'));
+  urls.push('https://s.jina.ai/?q=' + encodeURIComponent('"' + topic + '"'));
   urls.push(jina('https://www.britannica.com/search?query=' + enc));
   urls.push(jina('https://simple.wikipedia.org/wiki/' + enc));
   urls.push(jina('https://www.wikidata.org/w/index.php?search=' + enc));
@@ -413,8 +417,8 @@ function buildSearchUrls(question, lang) {
   urls.push(jina('https://hu.wikibooks.org/wiki/Special:Search?search=' + enc));
   urls.push(jina('https://www.arcanum.com/hu/search/?query=' + enc));
   urls.push(jina('https://web.archive.org/web/' + 'https://en.wikipedia.org/wiki/' + enc));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encodeURIComponent(topic + ' site:edu')));
-  urls.push(jina('https://duckduckgo.com/html/?q=' + encodeURIComponent(topic + ' site:gov')));
+  urls.push('https://s.jina.ai/?q=' + encodeURIComponent(topic + ' site:edu'));
+  urls.push('https://s.jina.ai/?q=' + encodeURIComponent(topic + ' site:gov'));
 
   return urls;
 }

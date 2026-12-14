@@ -1,4 +1,2 @@
-# Local development template only.
-# Copy this file to .dev.vars and replace the placeholder locally.
-# Never commit .dev.vars or paste a real key into source code.
-GROQ_API_KEY=YOUR_GROQ_API_KEY_HERE
+# No AI API keys are required.
+# The Worker only proxies public web search results.

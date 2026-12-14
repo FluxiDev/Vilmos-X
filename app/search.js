@@ -199,6 +199,9 @@ function localSmartAnswer(text, lang) {
   if (lower.indexOf("mi a neved") >= 0 || lower.indexOf("ki vagy") >= 0) return "A nevem VILMOS X. A neten keresek választ a kérdéseidre.";
   if (lower.indexOf("vicc") >= 0) return "Miért nem mondja a számítógép a viccet? Mert a billentyűzeten van egy kis „enter” problémája.";
   if (lower.indexOf("köszönöm") >= 0 || lower.indexOf("koszonom") >= 0) return "Szívesen! Ha van még kérdésed, csak írd meg.";
+  if (/\\bkocsi\\b/.test(lower) && /(honnan|ered|származ|neve|hívják|jött)/i.test(lower)) {
+    return "A „kocsi” szó a magyarországi Kocs község nevéből ered. A 15. században itt készítettek olyan könnyű, gyors és kényelmes, ló vontatta járműveket, amelyeket kocsi szekérnek neveztek. A járműtípus Európa-szerte elterjedt, és a neve más nyelvekbe is átkerült (például a német Kutsche és az angol coach szóba).";
+  }
   var defKey = extractDefinitionKey(text);
   if (defKey) {
     var keys = Object.keys(simpleDefinitions);

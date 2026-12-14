@@ -9,7 +9,7 @@ A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML
 ## Működés
 
 1. A böngésző betölti a WebLLM futtatókörnyezetet.
-2. Első használatkor letölti a Qwen2.5 0.5B Instruct kvantált modellt. A WebLLM a támogatott böngészőkben helyben gyorsítótárazza a modellfájlokat.
+2. Első használatkor letölti a Qwen2.5 1.5B Instruct kvantált modellt; ha a készülék nem tudja betölteni, automatikusan megpróbálja a kisebb 0.5B modellt. A WebLLM a támogatott böngészőkben helyben gyorsítótárazza a modellfájlokat.
 3. A kérdésre adott választ a böngészőben futó modell generálja.
 4. Aktuális vagy kutatást igénylő kérdéseknél a böngésző a saját kereső Workerhez fordul.
 5. A keresési találatok címeit, kivonatait, URL-jeit és legfeljebb három oldal rövid szövegrészletét a helyi modell kapja meg kontextusként, és természetes választ készít belőlük.
@@ -17,7 +17,7 @@ A Cloudflare Worker kizárólag webes keresőproxy: a DuckDuckGo nyilvános HTML
 ## Eszköz- és böngészőkövetelmények
 
 - WebGPU-t támogató, naprakész böngésző szükséges.
-- A modell első letöltése több száz MB adatforgalommal járhat.
+- Az első modellletöltés több száz MB-tól akár 1 GB fölötti adatforgalomig terjedhet a választott modelltől függően.
 - A válasz sebessége a készülék GPU-jától és memóriájától függ.
 - A régebbi vagy WebGPU nélküli telefonok nem tudják futtatni ezt a módot. Nincs felhős AI-fallback, mert az megsértené a helyi futtatás követelményét.
 - A kereséshez internetkapcsolat kell; az alapvető szöveggenerálás a modell letöltése után helyben történik.

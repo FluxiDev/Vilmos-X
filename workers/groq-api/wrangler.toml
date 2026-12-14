@@ -1,4 +1,4 @@
-name = "vilmosx-groq-api"
+name = "vilmosx-search"
 main = "src/index.mjs"
 compatibility_date = "2026-12-13"
 workers_dev = false
@@ -6,14 +6,6 @@ workers_dev = false
 [[routes]]
 pattern = "api.vilmosx.hu/*"
 zone_name = "vilmosx.hu"
-
-[[durable_objects.bindings]]
-name = "RATE_LIMITER"
-class_name = "RateLimiter"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["RateLimiter"]
 
 [observability]
 enabled = true

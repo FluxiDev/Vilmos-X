@@ -311,10 +311,10 @@ function parseExtract(raw) {
   // Remove DuckDuckGo's correction banner and UI labels, even when Jina
   // places several elements on one line. Keep the actual result title/snippet.
   t = t
-    .replace(/Including results for\\s+[^(\\r\\n]+/gi, ' ')
-    .replace(/Search only for\\s+[^(\\r\\n]+/gi, ' ')
+    .replace(/Including results for\s+[^(\r\n]+/gi, ' ')
+    .replace(/Search only for\s+[^(\r\n]+/gi, ' ')
     .replace(/DuckDuckGo/gi, ' ')
-    .replace(/!?\\s*Image\\s*\\d+\\s*/gi, ' ')
+    .replace(/!?\s*Image\s*\d+\s*/gi, ' ')
     .replace(/^.*(?:Including results for|Search only for|DuckDuckGo).*$/gim, ' ');
   if (t.indexOf('Markdown Content:') >= 0) {
     t = t.split('Markdown Content:').slice(1).join(' ');

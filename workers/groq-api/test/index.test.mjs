@@ -21,7 +21,7 @@ test("search returns DuckDuckGo results and CORS headers", async (t) => {
     return new Response(html, { status: 200, headers: { "Content-Type": "text/html" } });
   };
   t.after(() => { globalThis.fetch = originalFetch; });
-  const response = await worker.fetch(new Request("https://api.vilmosx.hu/search?q=webgpu", { headers: { Origin: origin } }), {});
+  const response = await worker.fetch(new Request("https://api.vilmosx.hu/search?q=webgpu", { headers: { Origin: origin, "CF-Connecting-IP": "203.0.113.10" } }), env);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), origin);
   const body = await response.json();

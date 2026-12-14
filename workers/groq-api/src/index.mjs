@@ -28,6 +28,22 @@ function json(data, status, origin) {
   });
 }
 
+
+const RATE_LIMIT = 20;
+const RATE_WINDOW_MS = 60_000;
+
+async function digest(value) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkRateLimit(request, env) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip || !env.RATE_LIMITER) return new Response(null, { status: 503 });
+  const id = env.RATE_LIMITER.idFromName(await digest(ip));
+  return env.RATE_LIMITER.get(id).fetch("https://rate-limit/check");
+}
+
 function decode(value) {
   return value
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
@@ -94,7 +110,7 @@ async function loadPageText(rawUrl) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
@@ -107,6 +123,10 @@ export default {
     if (url.pathname !== "/search") return json({ error: "Az útvonal nem található." }, 404, origin);
     if (request.method !== "GET") return json({ error: "Nem támogatott metódus." }, 405, origin);
     if (!ALLOWED_ORIGINS.has(origin)) return json({ error: "Tiltott eredet." }, 403, origin);
+    let limitResponse;
+    try { limitResponse = await checkRateLimit(request, env); }
+    catch { return json({ error: "A kereső átmenetileg nem elérhető." }, 503, origin); }
+    if (!limitResponse.ok) return json({ error: "Túl sok keresés érkezett. Próbáld újra egy perc múlva." }, limitResponse.status === 429 ? 429 : 503, origin);
     const query = (url.searchParams.get("q") || "").trim();
     if (query.length < 2 || query.length > 400) {
       return json({ error: "A keresés 2–400 karakter hosszú lehet." }, 400, origin);
@@ -130,3 +150,22 @@ export default {
     }
   },
 };
+
+export class RateLimiter {
+  constructor(state) { this.state = state; }
+
+  async fetch() {
+    return this.state.blockConcurrencyWhile(async () => {
+      const now = Date.now();
+      const requests = (await this.state.storage.get("requests") || []).filter(time => time > now - RATE_WINDOW_MS);
+      if (requests.length >= RATE_LIMIT) {
+        const retryAfter = Math.max(1, Math.ceil((requests[0] + RATE_WINDOW_MS - now) / 1000));
+        await this.state.storage.put("requests", requests);
+        return Response.json({ error: "Rate limit exceeded" }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
+      }
+      requests.push(now);
+      await this.state.storage.put("requests", requests);
+      return new Response(null, { status: 204 });
+    });
+  }
+}

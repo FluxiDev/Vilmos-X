@@ -1,9 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
-export const Route = createFileRoute("/login")({ component: LoginPage });
-
-function LoginPage() {
+export function LoginPage() {
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [notice,setNotice] = useState("A Supabase Auth bekötése után itt lesz elérhető a valódi belépés.");

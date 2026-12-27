@@ -4,7 +4,7 @@
 
 ## Állapot
 
-Ez egy fejlesztési alap (foundation), nem kész, éles SaaS-átadás. Tartalmazza a TanStack Start + React + TypeScript alkalmazásvázat, a Minimalist Synthesizer design alapjait, a Supabase adatmodell/RLS kezdő migrációját, szerveroldali AI-provider réteget, valamint teszt- és dokumentációs alapokat. Éles használat előtt a Supabase, Groq, Stripe és Lovable AI Gateway konfigurációját, a provider-szerződéseket, a migrációkat és az E2E folyamatokat élő környezetben ellenőrizni kell.
+A publikus oldal statikus React alkalmazás, GitHub Pages-en fut: [vilmosx.hu](https://vilmosx.hu). A Supabase adatmodell, az RLS-migráció és a szerveroldali AI-provider réteg a repóban megvan, de a belépés és az AI-válasz csak a megfelelő kulcsok bekötése után működik.
 
 ## Követelmények
 
@@ -27,12 +27,9 @@ Nyisd meg a Vite által kiírt helyi címet.
 
 ```bash
 npm run typecheck
-npm run lint
 npm run test
 npm run build
 ```
-
-A jelenlegi scaffold csomagverziói és TanStack Start API-i az első `npm install` / build során ellenőrizendők. A környezetfüggő funkciókhoz valódi Supabase- és provider-konfiguráció kell.
 
 ## Környezeti változók
 

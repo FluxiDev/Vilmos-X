@@ -1,14 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
 import { Menu, MessageSquarePlus, Paperclip, Send, Settings2 } from "lucide-react";
 
-export const Route = createFileRoute("/app")({ component: WorkspacePage });
-
-function WorkspacePage() {
+export function WorkspacePage() {
   const [prompt,setPrompt] = useState("");
   const [mobileOpen,setMobileOpen] = useState(false);
   const [messages,setMessages] = useState<{role:"user"|"assistant";content:string}[]>([]);
-  function submit(e: React.FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     const value = prompt.trim();
     if (!value) return;

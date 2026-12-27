@@ -1,7 +1,5 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, AudioLines, Code2, FileText, Image, Search, Sparkles } from "lucide-react";
-
-export const Route = createFileRoute("/")({ component: WelcomePage });
 
 const features = [
   { icon: Search, title: "Webes kutatás", text: "Forrásokkal alátámasztott válaszok és áttekinthető kutatási folyamat." },
@@ -12,7 +10,7 @@ const features = [
   { icon: Sparkles, title: "Beszélgetési előzmények", text: "A saját beszélgetéseid biztonságos, visszakereshető munkatérben." },
 ];
 
-function WelcomePage() {
+export function WelcomePage() {
   return (
     <main className="landing">
       <header className="nav wrap">

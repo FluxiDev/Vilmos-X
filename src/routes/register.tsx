@@ -1,9 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link } from "react-router-dom";
 import { useState } from "react";
 
-export const Route = createFileRoute("/register")({ component: RegisterPage });
-
-function RegisterPage() {
+export function RegisterPage() {
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [notice,setNotice] = useState("A regisztráció aktiválásához Supabase Auth konfiguráció szükséges.");

@@ -15,7 +15,10 @@ A publikus oldal statikus React alkalmazás, GitHub Pages-en fut: [vilmosx.hu](h
 
 ## Indítás
 
+A futtatható alkalmazás a `web/` mappában van. A GitHub Pages a repó gyökerében lévő lefordított fájlokat szolgálja ki, ezért publikálás előtt a buildet a gyökérbe kell másolni (`npm run build` megteszi).
+
 ```bash
+cd web
 cp .env.example .env
 npm install
 npm run dev
@@ -26,6 +29,7 @@ Nyisd meg a Vite által kiírt helyi címet.
 ## Ellenőrzések
 
 ```bash
+cd web
 npm run typecheck
 npm run test
 npm run build
@@ -33,7 +37,7 @@ npm run build
 
 ## Környezeti változók
 
-Lásd `.env.example`. Titkos kulcsot soha ne tegyél `VITE_` prefixű változóba. A `VITE_` változók a böngészőbe kerülnek.
+Lásd `web/.env.example`. Titkos kulcsot soha ne tegyél `VITE_` prefixű változóba. A `VITE_` változók a böngészőbe kerülnek.
 
 ## Biztonsági alapelvek
 

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
-    "build": "vite build && cp dist/index.html dist/404.html",
+    "build": "vite build && cp dist/index.html dist/404.html && rm -rf ../assets && mkdir -p ../assets && cp -a dist/assets/. ../assets/ && cp dist/index.html ../index.html && cp dist/404.html ../404.html",
     "preview": "vite preview --host 0.0.0.0 --port 3000 --strictPort",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
